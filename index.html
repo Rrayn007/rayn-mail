@@ -3,506 +3,340 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d14">
-<title>Email Vault — Fast & Encrypted Sheets</title>
+<meta name="theme-color" content="#07090d">
+<title>Email Vault 007 — Encrypted Account Manager</title>
 <style>
-:root{color-scheme:dark;--bg:#090d14;--panel:#101722;--line:#243142;--text:#e8eef6;--muted:#8998aa;--accent:#58d6c2;--red:#ff7777;--shadow:0 18px 55px #0005}
+:root{
+  color-scheme:dark;
+  --bg:#07090d;
+  --surface:#0e131b;
+  --surface-2:#141b26;
+  --surface-3:#1a2332;
+  --line:#222c3c;
+  --line-strong:#324158;
+  --text:#f5f7fa;
+  --text-soft:#c5d0de;
+  --muted:#7d8ca1;
+  --accent:#ff462e;
+  --accent-hover:#ff5e49;
+  --accent-soft:rgba(255,70,46,.12);
+  --accent-border:rgba(255,70,46,.38);
+  --ok:#27c98f;
+  --ok-soft:rgba(39,201,143,.12);
+  --warn:#f5b841;
+  --warn-soft:rgba(245,184,65,.12);
+  --danger:#ff5c6c;
+  --shadow:0 24px 60px rgba(0,0,0,.55);
+  --radius:14px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,sans-serif}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255,70,46,.09), transparent 65%),
+    radial-gradient(700px 420px at 10% 110%, rgba(255,255,255,.03), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;transition:all .16s ease}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
 .tiny{font-size:11px}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
-.auth-card{width:min(420px,100%);background:#101722;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
-.auth-card h1{margin:0 0 6px;font-size:24px}
-.auth-card p{margin:0 0 20px;color:var(--muted)}
-.field{display:grid;gap:6px;margin:12px 0}
-.field label{font-size:11px;font-weight:700;color:#aebaca}
-.field input,.field textarea,.field select,.searchbox input{width:100%;background:#0a111a;border:1px solid #2a394b;border-radius:10px;padding:10px 12px;color:var(--text);outline:none}
-.field input:focus,.field textarea:focus,.field select:focus,.searchbox:focus-within{border-color:var(--accent)}
-.field textarea{min-height:76px;resize:vertical}
-.btn{border:1px solid var(--line);background:#172231;color:var(--text);padding:8px 12px;border-radius:10px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{background:#1d2c3e}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#06211f}
-.btn.ghost{background:transparent}
-.btn.danger{color:#ff9c9c;border-color:#673c45;background:#2a171d}
-.btn.full{width:100%;padding:11px}
-.app{min-height:100vh;display:grid;grid-template-columns:240px 1fr}
-.sidebar{background:#0c121b;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:20px}
-.side-label{font-size:10px;letter-spacing:1.2px;color:#627386;font-weight:800;padding:0 8px}
-.nav{display:grid;gap:4px}
-.nav button{border:0;background:transparent;color:#9eacbc;text-align:left;padding:9px 10px;border-radius:8px}
-.nav button:hover,.nav button.active{background:#17242f;color:var(--text)}
-.nav button.active{box-shadow:inset 2px 0 var(--accent)}
-.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
-.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
-.topbar h2{margin:0;font-size:16px}
-.content{max-width:1360px;padding:24px;margin:auto}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.stat{background:#101722;border:1px solid var(--line);border-radius:12px;padding:14px}
-.stat-num{font-size:24px;font-weight:750;margin-top:4px}
-.workspace{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(380px,1.5fr);gap:14px;align-items:start}
-.panel{background:#101722;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.panel-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.panel-head h3{margin:0;font-size:14px}
-.tree,.account-list{padding:8px;max-height:480px;overflow:auto;display:grid;gap:4px}
-.tree-item,.account-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer}
-.tree-item:hover,.account-row:hover{background:#172331}
-.tree-item.selected,.account-row.selected{background:#18302f}
-.tree-children{padding-left:18px;display:grid;gap:3px}
-.list-tools{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
-.searchbox{flex:1;display:flex;align-items:center;gap:8px;background:#0a111a;border:1px solid #29394b;border-radius:9px;padding:0 10px}
-.searchbox input{border:0;padding:8px 0;background:transparent}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#263244;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#384963}
+
+/* Brand Mark */
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(145deg,var(--accent),#b8220f);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;
+  box-shadow:0 10px 24px rgba(255,70,46,.28);
+  flex:none;
+}
+.brand-title{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.2}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase;margin-top:2px}
+
+/* Auth Screen */
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{
+  width:min(430px,100%);
+  background:linear-gradient(180deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:32px;
+  box-shadow:var(--shadow);
+}
+.auth-card .brand{margin-bottom:26px}
+.auth-card h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.5px}
+.auth-card p{margin:0 0 22px;color:var(--muted);font-size:13px}
+.auth-tip{
+  display:flex;gap:10px;align-items:flex-start;
+  margin-top:18px;padding:12px 13px;
+  border-radius:11px;background:rgba(255,255,255,.025);border:1px solid var(--line);
+  color:var(--text-soft);font-size:12px;line-height:1.45;
+}
+.auth-tip b{color:var(--text)}
+
+/* Form Controls */
+.field{display:grid;gap:6px;margin:14px 0}
+.field label{
+  font-size:11px;font-weight:700;letter-spacing:.6px;
+  color:var(--text-soft);text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.input-wrap{position:relative;display:flex;align-items:center}
+.field input,.field textarea,.field select,.searchbox input{
+  width:100%;
+  background:#090d14;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+  color:var(--text);
+  outline:none;
+  transition:border-color .16s,box-shadow .16s;
+}
+.field input:focus,.field textarea:focus,.field select:focus,.searchbox:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.field textarea{min-height:80px;resize:vertical}
+.input-action{
+  position:absolute;right:8px;
+  border:0;background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;padding:4px 7px;border-radius:6px;
+}
+.input-action:hover{color:var(--text);background:var(--surface-3)}
+
+/* Buttons */
+.btn{
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--text);
+  padding:8px 13px;
+  border-radius:10px;
+  font-weight:650;font-size:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--surface-3);border-color:var(--line-strong)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(255,70,46,.24)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-soft)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--line)}
+.btn.danger{color:#ff8f9a;border-color:rgba(255,92,108,.35);background:rgba(255,92,108,.08)}
+.btn.danger:hover{background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.55)}
+.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:8px}
+.btn.full{width:100%;padding:11px 14px;font-size:14px}
+
+/* App Shell */
+.app{min-height:100vh;display:grid;grid-template-columns:256px 1fr}
+.sidebar{
+  background:var(--surface);
+  border-right:1px solid var(--line);
+  padding:20px 14px;
+  display:flex;flex-direction:column;gap:22px;
+}
+.side-group{display:grid;gap:6px}
+.side-label{
+  font-size:10px;letter-spacing:1.3px;color:var(--muted);
+  font-weight:800;padding:0 10px;text-transform:uppercase;
+}
+.nav{display:grid;gap:3px}
+.nav button{
+  border:1px solid transparent;background:transparent;color:var(--text-soft);
+  text-align:left;padding:9px 11px;border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-weight:550;
+}
+.nav button:hover{background:var(--surface-2);color:var(--text)}
+.nav button.active{
+  background:var(--accent-soft);
+  border-color:var(--accent-border);
+  color:#fff;font-weight:650;
+}
+.nav-left{display:flex;align-items:center;gap:9px;min-width:0}
+.nav-pill{
+  font-size:11px;padding:1px 7px;border-radius:99px;
+  background:var(--surface-3);color:var(--muted);font-weight:700;
+}
+.nav button.active .nav-pill{background:var(--accent);color:#fff}
+
+.side-bottom{
+  margin-top:auto;border-top:1px solid var(--line);padding-top:14px;
+  display:grid;gap:8px;
+}
+.status-bar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:9px;background:#090d14;border:1px solid var(--line);
+  font-size:11.5px;color:var(--text-soft);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.status-dot.busy{background:var(--warn)}
+.status-dot.err{background:var(--danger)}
+
+/* Main Area */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:66px;border-bottom:1px solid var(--line);
+  background:rgba(14,19,27,.78);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;gap:14px;position:sticky;top:0;z-index:10;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar h2{margin:0;font-size:16px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 10px;border-radius:99px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:12px;color:var(--text-soft);
+}
+.user-avatar{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:800;
+  display:grid;place-items:center;
+}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+
+.content{width:100%;max-width:1400px;padding:24px 26px 42px;margin:0 auto}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.stat-num{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:3px;line-height:1.1}
+.stat-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px;color:var(--text-soft);
+}
+.stat.accent .stat-icon{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
+
+/* Workspace Grid */
+.workspace{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(400px,1.5fr);gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.panel-head{
+  padding:13px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(255,255,255,.012);
+}
+.panel-head h3{margin:0;font-size:13.5px;font-weight:750;letter-spacing:-.1px}
+
+/* Tree */
+.tree{padding:8px;max-height:470px;overflow:auto;display:grid;gap:3px}
+.tree-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:9px;cursor:pointer;
+  border:1px solid transparent;color:var(--text-soft);font-size:13px;
+}
+.tree-item:hover{background:var(--surface-2);color:var(--text)}
+.tree-item.selected{background:var(--accent-soft);border-color:var(--accent-border);color:#fff;font-weight:600}
+.tree-exp{
+  width:18px;height:18px;border-radius:5px;display:grid;place-items:center;
+  color:var(--muted);font-size:12px;flex:none;
+}
+.tree-exp:hover{background:var(--surface-3);color:var(--text)}
+.tree-children{padding-left:20px;margin-left:8px;border-left:1px dashed var(--line-strong);display:grid;gap:3px}
+.tree-count{font-size:11px;color:var(--muted);margin-left:auto;padding:1px 6px;border-radius:6px;background:var(--surface-2)}
+
+/* List */
+.list-tools{display:flex;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0b0f16}
+.searchbox{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:#090d14;border:1px solid var(--line);border-radius:9px;padding:0 10px;
+}
+.searchbox input{border:0;padding:8px 0;background:transparent;box-shadow:none!important}
+.kbd{
+  font-size:10px;color:var(--muted);border:1px solid var(--line);
+  border-radius:5px;padding:1px 5px;background:var(--surface);
+}
+.account-list{padding:8px;max-height:415px;overflow:auto;display:grid;gap:5px}
+.account-row{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;background:rgba(255,255,255,.01);
+}
+.account-row:hover{background:var(--surface-2);border-color:var(--line)}
+.account-row.selected{background:var(--accent-soft);border-color:var(--accent-border)}
+.provider-badge{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--surface-3);border:1px solid var(--line);
+  display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--text);
+  flex:none;
+}
+.account-row.selected .provider-badge{background:var(--accent);border-color:var(--accent);color:#fff}
 .account-meta{min-width:0;flex:1}
-.account-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-.account-meta span{font-size:11px;color:var(--muted)}
-.status{font-size:10px;padding:3px 7px;border-radius:20px;background:#1c302c;color:#83d8bc}
-.status.pending{background:#332c1d;color:#e6c77e}
+.account-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--text)}
+.account-meta span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{
+  font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;
+  background:var(--ok-soft);color:var(--ok);border:1px solid rgba(39,201,143,.28);
+  flex:none;
+}
+.status.pending{background:var(--warn-soft);color:var(--warn);border-color:rgba(245,184,65,.28)}
+
+/* Detail Card */
 .detail{margin-top:14px}
-.detail-body{padding:16px}
-.detail-empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.detail-body{padding:18px}
+.detail-empty{padding:42px 16px;text-align:center;color:var(--muted);font-size:13px}
+.detail-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.detail-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-title h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+.role-pill{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--text-soft);
+}
+.detail-actions{display:flex;gap:7px;flex-wrap:wrap}
 .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.info{padding:11px;background:#0b121b;border:1px solid #202d3c;border-radius:10px}
-.info label{display:block;color:#8292a4;font-size:10px;margin-bottom:4px;text-transform:uppercase}
-.info div{overflow-wrap:anywhere;font-size:12px}
-.tag{display:inline-flex;padding:4px 8px;border:1px solid #304151;border-radius:20px;font-size:11px;margin:3px 4px 0 0;cursor:pointer}
-.toast{position:fixed;right:18px;bottom:18px;background:#182a2a;border:1px solid #32635b;color:#d8fff4;padding:10px 14px;border-radius:10px;z-index:40}
-.modal-backdrop{position:fixed;inset:0;background:#02060bd9;display:grid;place-items:center;padding:16px;z-index:50}
-.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#121c28;border:1px solid #304052;border-radius:15px}
-.modal-head,.modal-foot{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
-.modal-head h3{margin:0}
-.modal-body{padding:16px 18px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.form-grid .wide{grid-column:1/-1}
-.mobile-menu{display:none}
-@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}}
-@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:240px;transform:translateX(-105%);transition:.18s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}.detail-grid,.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
-</style>
-</head>
-<body>
-<div id="authView" class="auth-wrap">
-  <section class="auth-card">
-    <h1>Email Vault</h1>
-    <p>Mở khóa nhanh cục bộ · Mã hóa AES-GCM · Đồng bộ Sheets.</p>
-    <form id="loginForm">
-      <div class="field">
-        <label>TÊN ĐĂNG NHẬP</label>
-        <input id="username" autocomplete="username" required placeholder="rayn007">
-      </div>
-      <div class="field">
-        <label>MẬT KHẨU KHO</label>
-        <input id="masterPassword" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
-      </div>
-      <button class="btn primary full" id="loginBtn" type="submit">Mở kho ngay →</button>
-    </form>
-    <div id="authError" class="tiny" style="color:var(--red);margin-top:10px"></div>
-  </section>
-</div>
-
-<div id="appView" class="app hidden">
-  <aside class="sidebar" id="sidebar">
-    <div class="side-label">DANH MỤC</div>
-    <nav class="nav">
-      <button class="active" data-view="all">Tất cả tài khoản</button>
-      <button data-view="primary">Email chính</button>
-      <button data-view="secondary">Email phụ</button>
-      <button data-view="verified">Đã xác minh</button>
-    </nav>
-    <div class="side-label">GOOGLE SHEETS & SAO LƯU</div>
-    <nav class="nav">
-      <button id="pushBtn" type="button">Đẩy lên Sheets</button>
-      <button id="pullBtn" type="button">Tải từ Sheets</button>
-      <button id="exportBtn" type="button">Xuất JSON</button>
-      <button id="importBtn" type="button">Nhập JSON</button>
-      <input id="importFile" type="file" accept="application/json" class="hidden">
-    </nav>
-    <div class="side-bottom">
-      <span class="tiny muted" id="syncStatus">Sẵn sàng</span>
-      <button class="btn ghost" style="justify-content:flex-start" id="logoutBtn" type="button">Khóa kho</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="btn ghost mobile-menu" id="menuBtn" type="button">☰</button>
-        <h2 id="userTitle">Kho tài khoản</h2>
-      </div>
-      <button class="btn primary" id="addPrimaryBtn" type="button">＋ Thêm email chính</button>
-    </header>
-
-    <div class="content">
-      <div class="stats">
-        <div class="stat"><span class="tiny muted">TỔNG TÀI KHOẢN</span><div class="stat-num" id="statTotal">0</div></div>
-        <div class="stat"><span class="tiny muted">EMAIL CHÍNH</span><div class="stat-num" id="statPrimary">0</div></div>
-        <div class="stat"><span class="tiny muted">EMAIL PHỤ</span><div class="stat-num" id="statSecondary">0</div></div>
-        <div class="stat"><span class="tiny muted">ĐÃ XÁC MINH</span><div class="stat-num" id="statVerified">0</div></div>
-      </div>
-
-      <div class="workspace">
-        <section class="panel">
-          <div class="panel-head"><h3>Cây tài khoản</h3><button class="btn ghost tiny" id="collapseAllBtn" type="button">Thu gọn</button></div>
-          <div class="tree" id="tree"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head"><h3 id="listTitle">Tất cả tài khoản</h3><span class="tiny muted" id="listCount">0 mục</span></div>
-          <div class="list-tools">
-            <div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Tìm email, tên, nền tảng..."></div>
-            <button class="btn" id="addSecondaryBtn" type="button" title="Thêm email phụ">＋</button>
-          </div>
-          <div class="account-list" id="accountList"></div>
-        </section>
-      </div>
-
-      <section class="panel detail">
-        <div class="panel-head"><h3>Chi tiết tài khoản</h3><span class="tiny muted" id="detailHint">Chưa chọn</span></div>
-        <div id="detailBody" class="detail-empty">Chọn một tài khoản để xem chi tiết.</div>
-      </section>
-    </div>
-  </main>
-</div>
-
-<div id="modalRoot"></div>
-<div id="toast" class="toast hidden"></div>
-
-<script>
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZbjIAiTxJF5ewRuHbpu6bDnAXuq1s6eXkb-dyWXKh3kXBAUuSfUiKoU5HzHq7d-Oo/exec';
-const STORAGE_PREFIX = 'ev_sheets_v3_';
-const $ = id => document.getElementById(id);
-
-let masterPass = '', currentUser = '', accounts = [], selectedId = null, currentView = 'all', expanded = new Set(), toastTimer;
-
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : ('id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-function toast(msg) {
-  $('toast').textContent = msg;
-  $('toast').classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2600);
+.info{
+  padding:11px 13px;background:#090d14;border:1px solid var(--line);
+  border-radius:10px;display:flex;flex-direction:column;gap:5px;
 }
-
-function b64(buf) {
-  const bytes = new Uint8Array(buf);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
+.info-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info label{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.info-val{overflow-wrap:anywhere;font-size:13px;color:var(--text);font-weight:500}
+.info-btns{display:flex;gap:4px}
+.chip-btn{
+  border:1px solid var(--line);background:var(--surface-2);color:var(--text-soft);
+  font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;
 }
-
-function unb64(str) {
-  const bin = atob(str);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+.chip-btn:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
+.sub-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border:1px solid var(--line);background:var(--surface-2);
+  border-radius:99px;font-size:12px;color:var(--text-soft);margin:6px 6px 0 0;cursor:pointer;
 }
+.tag:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
 
-async function deriveKey(password, saltBytes) {
-  const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations: 200000, hash: 'SHA-256' },
-    baseKey,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
+/* Toast & Modal */
+.toast{
+  position:fixed;right:20px;bottom:20px;
+  background:var(--surface-3);border:1px solid var(--line-strong);
+  color:#fff;padding:11px 15px;border-radius:11px;
+  box-shadow:var(--shadow);z-index:60;font-size:13px;font-weight:550;
+  border-left:3px solid var(--accent);
 }
-
-async function encryptVault(list, password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt);
-  const plain = new TextEncoder().encode(JSON.stringify(list));
-  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
-  return JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), data: b64(cipher) });
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(3,5,8,.82);backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:16px;z-index:50;
 }
-
-async function decryptVault(blob, password) {
-  if (!blob) return [];
-  const parsed = JSON.parse(blob);
-  const key = await deriveKey(password, unb64(parsed.salt));
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(parsed.iv) }, key, unb64(parsed.data));
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-
-function storageKey(user) { return STORAGE_PREFIX + user.trim().toLowerCase(); }
-
-async function callSheet(payload) {
-  if (!GAS_URL.startsWith('https://script.google.com/')) {
-    throw new Error('Chưa điền GAS_URL (/exec)');
-  }
-  const res = await fetch(GAS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  const text = await res.text();
-  if (text.indexOf('accounts.google.com') !== -1) {
-    throw new Error('Web App đang khóa quyền truy cập (cần chọn Anyone)');
-  }
-  const json = JSON.parse(text);
-  if (!json.ok) throw new Error(json.error || 'Lỗi từ Google Sheets');
-  return json;
-}
-
-$('loginForm').onsubmit = async e => {
-  e.preventDefault();
-  const user = $('username').value.trim().toLowerCase();
-  const pass = $('masterPassword').value;
-  $('authError').textContent = '';
-
-  try {
-    const localBlob = localStorage.getItem(storageKey(user));
-    if (localBlob) {
-      accounts = await decryptVault(localBlob, pass);
-    } else {
-      accounts = [];
-    }
-    currentUser = user;
-    masterPass = pass;
-    $('authView').classList.add('hidden');
-    $('appView').classList.remove('hidden');
-    $('userTitle').textContent = 'Kho tài khoản · ' + user;
-    render();
-  } catch (_) {
-    $('authError').textContent = 'Sai mật khẩu kho cục bộ cho tài khoản này.';
-  }
-};
-
-function lockVault() {
-  masterPass = '';
-  currentUser = '';
-  accounts = [];
-  selectedId = null;
-  $('masterPassword').value = '';
-  $('appView').classList.add('hidden');
-  $('authView').classList.remove('hidden');
-}
-$('logoutBtn').onclick = lockVault;
-
-async function saveLocal() {
-  const enc = await encryptVault(accounts, masterPass);
-  localStorage.setItem(storageKey(currentUser), enc);
-  $('syncStatus').textContent = 'Đã lưu cục bộ';
-  return enc;
-}
-
-$('pushBtn').onclick = async () => {
-  try {
-    const enc = await saveLocal();
-    $('syncStatus').textContent = 'Đang đẩy lên Sheets...';
-    await callSheet({ action: 'push', user: currentUser, cipher: enc });
-    $('syncStatus').textContent = 'Đã đồng bộ Sheets';
-    toast('Đã đẩy dữ liệu mã hóa lên Google Sheets.');
-  } catch (err) {
-    $('syncStatus').textContent = 'Lỗi đẩy Sheets';
-    toast('Lỗi: ' + err.message);
-  }
-};
-
-$('pullBtn').onclick = async () => {
-  try {
-    $('syncStatus').textContent = 'Đang tải từ Sheets...';
-    const r = await callSheet({ action: 'pull', user: currentUser });
-    if (!r.cipher) {
-      $('syncStatus').textContent = 'Sheets trống';
-      toast('Chưa có dữ liệu trên Sheets cho tài khoản này.');
-      return;
-    }
-    const pulled = await decryptVault(r.cipher, masterPass);
-    accounts = pulled;
-    localStorage.setItem(storageKey(currentUser), r.cipher);
-    $('syncStatus').textContent = 'Đã tải từ Sheets';
-    render();
-    toast('Đã tải và giải mã dữ liệu từ Sheets.');
-  } catch (err) {
-    $('syncStatus').textContent = 'Lỗi tải Sheets';
-    toast('Lỗi: ' + err.message);
-  }
-};
-
-function findAcc(id) { return accounts.find(a => a.id === id); }
-function childrenOf(id) { return accounts.filter(a => a.parentId === id); }
-function filtered() {
-  const q = $('searchInput').value.trim().toLowerCase();
-  return accounts.filter(a => {
-    if (currentView === 'primary' && a.parentId) return false;
-    if (currentView === 'secondary' && !a.parentId) return false;
-    if (currentView === 'verified' && a.status !== 'verified') return false;
-    if (q && ![a.email, a.name, a.provider, a.recovery, a.phone, a.notes].join(' ').toLowerCase().includes(q)) return false;
-    return true;
-  });
-}
-
-function render() {
-  $('statTotal').textContent = accounts.length;
-  $('statPrimary').textContent = accounts.filter(a => !a.parentId).length;
-  $('statSecondary').textContent = accounts.filter(a => a.parentId).length;
-  $('statVerified').textContent = accounts.filter(a => a.status === 'verified').length;
-  renderTree();
-  renderList();
-  renderDetail();
-}
-
-function renderTree() {
-  const roots = accounts.filter(a => !a.parentId);
-  if (!roots.length) { $('tree').innerHTML = '<div class="detail-empty">Chưa có email chính.</div>'; return; }
-  $('tree').innerHTML = roots.map(a => {
-    const kids = childrenOf(a.id);
-    const open = expanded.has(a.id);
-    return `<div class="tree-item ${selectedId === a.id ? 'selected' : ''}" data-sel="${esc(a.id)}">
-      <span data-exp="${esc(a.id)}">${kids.length ? (open ? '⌄' : '›') : '·'}</span>
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.email || a.name)}</span>
-      <span class="tiny muted" style="margin-left:auto">${kids.length}</span>
-    </div>${open ? `<div class="tree-children">${kids.map(k =>
-      `<div class="tree-item ${selectedId === k.id ? 'selected' : ''}" data-sel="${esc(k.id)}">↳ ${esc(k.email || k.name)}</div>`
-    ).join('')}</div>` : ''}`;
-  }).join('');
-  $('tree').querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { selectedId = el.dataset.sel; render(); });
-  $('tree').querySelectorAll('[data-exp]').forEach(el => el.onclick = e => {
-    e.stopPropagation();
-    const id = el.dataset.exp;
-    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
-    renderTree();
-  });
-}
-
-function renderList() {
-  const arr = filtered();
-  $('listTitle').textContent = ({ all: 'Tất cả tài khoản', primary: 'Email chính', secondary: 'Email phụ', verified: 'Đã xác minh' })[currentView];
-  $('listCount').textContent = arr.length + ' mục';
-  if (!arr.length) { $('accountList').innerHTML = '<div class="detail-empty">Không có dữ liệu phù hợp.</div>'; return; }
-  $('accountList').innerHTML = arr.map(a => `<div class="account-row ${selectedId === a.id ? 'selected' : ''}" data-id="${esc(a.id)}">
-    <div class="account-meta"><strong>${esc(a.email || a.name)}</strong><span>${esc(a.provider || 'Email')} · ${a.parentId ? 'Phụ' : 'Chính'}</span></div>
-    <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
-  </div>`).join('');
-  $('accountList').querySelectorAll('[data-id]').forEach(el => el.onclick = () => {
-    selectedId = el.dataset.id;
-    const item = findAcc(selectedId);
-    if (item && item.parentId) expanded.add(item.parentId);
-    render();
-  });
-}
-
-function renderDetail() {
-  const a = findAcc(selectedId);
-  if (!a) { $('detailBody').className = 'detail-empty'; $('detailBody').textContent = 'Chọn một tài khoản để xem chi tiết.'; $('detailHint').textContent = 'Chưa chọn'; return; }
-  $('detailBody').className = 'detail-body';
-  $('detailHint').textContent = a.parentId ? 'Email phụ' : 'Email chính';
-  const kids = childrenOf(a.id);
-  $('detailBody').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    <div><h3 style="margin:0">${esc(a.email)}</h3><span class="tiny muted">${esc(a.name || '')}</span></div>
-    <div style="display:flex;gap:6px">
-      <button class="btn" id="editBtn" type="button">Sửa</button>
-      ${!a.parentId ? '<button class="btn" id="subBtn" type="button">＋ Email phụ</button>' : ''}
-      <button class="btn danger" id="delBtn" type="button">Xóa</button>
-    </div>
-  </div>
-  <div class="detail-grid">
-    <div class="info"><label>Mật khẩu</label><div style="display:flex;justify-content:space-between"><span id="pwVal">••••••••</span><button class="btn ghost tiny" id="showPw" type="button">Hiện</button></div></div>
-    <div class="info"><label>Trạng thái</label><div>${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</div></div>
-    <div class="info"><label>Khôi phục</label><div>${esc(a.recovery || '—')}</div></div>
-    <div class="info"><label>Số điện thoại</label><div>${esc(a.phone || '—')}</div></div>
-    <div class="info" style="grid-column:1/-1"><label>Ghi chú</label><div style="white-space:pre-wrap">${esc(a.notes || '—')}</div></div>
-  </div>
-  ${!a.parentId ? `<div style="margin-top:12px"><span class="tiny muted">EMAIL PHỤ (${kids.length}): </span>${kids.map(k => `<span class="tag" data-k="${esc(k.id)}">↳ ${esc(k.email)}</span>`).join('') || '<span class="tiny muted">Chưa có</span>'}</div>` : ''}`;
-  $('showPw').onclick = () => { const s = $('pwVal').textContent === '••••••••'; $('pwVal').textContent = s ? (a.password || '') : '••••••••'; $('showPw').textContent = s ? 'Ẩn' : 'Hiện'; };
-  $('editBtn').onclick = () => openModal(a);
-  if ($('subBtn')) $('subBtn').onclick = () => openModal(null, a.id);
-  $('delBtn').onclick = async () => {
-    if (!confirm('Xóa ' + a.email + '?')) return;
-    const ids = [a.id, ...(!a.parentId ? childrenOf(a.id).map(x => x.id) : [])];
-    accounts = accounts.filter(x => !ids.includes(x.id));
-    selectedId = null;
-    await saveLocal();
-    render();
-    toast('Đã xóa.');
-  };
-  $('detailBody').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { selectedId = el.dataset.k; render(); });
-}
-
-function openModal(item = null, parentId = null) {
-  const isEdit = !!item;
-  $('modalRoot').innerHTML = `<div class="modal-backdrop" id="mb"><div class="modal">
-    <div class="modal-head"><h3>${isEdit ? 'Sửa tài khoản' : parentId ? 'Thêm email phụ' : 'Thêm email chính'}</h3><button class="btn ghost" id="xm" type="button">✕</button></div>
-    <form id="mf"><div class="modal-body"><div class="form-grid">
-      <div class="field wide"><label>EMAIL *</label><input name="email" type="email" required value="${esc(item?.email || '')}"></div>
-      <div class="field"><label>TÊN</label><input name="name" value="${esc(item?.name || '')}"></div>
-      <div class="field"><label>NỀN TẢNG</label><select name="provider"><option ${item?.provider==='Gmail'?'selected':''}>Gmail</option><option ${item?.provider==='Outlook'?'selected':''}>Outlook</option><option ${item?.provider==='Yahoo'?'selected':''}>Yahoo</option><option ${item?.provider==='Khác'?'selected':''}>Khác</option></select></div>
-      <div class="field wide"><label>MẬT KHẨU</label><input name="password" type="password" value="${esc(item?.password || '')}"></div>
-      <div class="field"><label>EMAIL KHÔI PHỤC</label><input name="recovery" type="email" value="${esc(item?.recovery || '')}"></div>
-      <div class="field"><label>SỐ ĐIỆN THOẠI</label><input name="phone" value="${esc(item?.phone || '')}"></div>
-      <div class="field"><label>TRẠNG THÁI</label><select name="status"><option value="pending" ${item?.status!=='verified'?'selected':''}>Chưa xác minh</option><option value="verified" ${item?.status==='verified'?'selected':''}>Đã xác minh</option></select></div>
-      <div class="field wide"><label>GHI CHÚ</label><textarea name="notes">${esc(item?.notes || '')}</textarea></div>
-    </div></div>
-    <div class="modal-foot"><button type="button" class="btn" id="cm">Hủy</button><button type="submit" class="btn primary">Lưu</button></div></form>
-  </div></div>`;
-  const close = () => { $('modalRoot').innerHTML = ''; };
-  $('xm').onclick = close; $('cm').onclick = close;
-  $('mb').onclick = e => { if (e.target.id === 'mb') close(); };
-  $('mf').onsubmit = async e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const email = String(f.get('email')).trim();
-    const obj = {
-      id: item?.id || uid(),
-      parentId: item?.parentId || parentId || null,
-      email,
-      name: String(f.get('name')).trim(),
-      provider: f.get('provider'),
-      password: String(f.get('password')),
-      recovery: String(f.get('recovery')).trim(),
-      phone: String(f.get('phone')).trim(),
-      status: f.get('status'),
-      notes: String(f.get('notes')).trim()
-    };
-    if (isEdit) accounts = accounts.map(x => x.id === item.id ? obj : x);
-    else accounts.push(obj);
-    if (parentId) expanded.add(parentId);
-    selectedId = obj.id;
-    await saveLocal();
-    close();
-    render();
-    toast('Đã lưu.');
-  };
-}
-
-$('addPrimaryBtn').onclick = () => openModal();
-$('addSecondaryBtn').onclick = () => {
-  const p = findAcc(selectedId)?.parentId ? findAcc(findAcc(selectedId).parentId) : (findAcc(selectedId) || accounts.find(a => !a.parentId));
-  if (!p) { toast('Tạo email chính trước.'); return; }
-  openModal(null, p.id);
-};
-$('searchInput').oninput = renderList;
-document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  currentView = b.dataset.view;
-  selectedId = null;
-  render();
-  $('sidebar').classList.remove('open');
-});
-$('collapseAllBtn').onclick = () => { expanded.clear(); renderTree(); };
-$('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
-$('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify({ user: currentUser, cipher: localStorage.getItem(storageKey(currentUser)) || '' }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vault-backup.json'; a.click(); URL.revokeObjectURL(a.href);
-};
-$('importBtn').onclick = () => $('importFile').click();
-$('importFile').onchange = async e => {
-  const file = e.target.files[0]; if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    accounts = await decryptVault(parsed.cipher, masterPass);
-    await saveLocal();
-    render();
-    toast('Đã nhập bản sao lưu.');
-  } catch (_) { toast('File không hợp lệ hoặc sai mật khẩu.'); }
-  e.target.value = '';
-};
-</script>
-</body>
-</html>
+.modal{
+  width:min(560px,100%);max-height:90vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:16px;box-shadow:var
