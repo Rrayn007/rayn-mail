@@ -339,4 +339,721 @@ button{cursor:pointer;transition:all .16s ease}
 .modal{
   width:min(560px,100%);max-height:90vh;overflow:auto;
   background:var(--surface);border:1px solid var(--line-strong);
-  border-radius:16px;box-shadow:var
+  border-radius:16px;box-shadow:var(--shadow);
+}
+.modal-head,.modal-foot{
+  padding:15px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
+.modal-head h3{margin:0;font-size:15.5px;font-weight:750}
+.modal-body{padding:16px 18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form-grid .wide{grid-column:1/-1}
+.mobile-menu{display:none}
+.backdrop-close{display:none}
+
+@media(max-width:980px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .workspace{grid-template-columns:1fr}
+}
+@media(max-width:740px){
+  .app{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;z-index:40;inset:0 auto 0 0;width:256px;
+    transform:translateX(-105%);transition:.2s ease;box-shadow:var(--shadow);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .backdrop-close.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
+  .mobile-menu{display:inline-flex}
+  .topbar{padding:0 16px}
+  .content{padding:18px 16px 32px}
+  .detail-grid,.form-grid{grid-template-columns:1fr}
+  .form-grid .wide{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="authView" class="auth-wrap">
+  <section class="auth-card">
+    <div class="brand">
+      <div class="brand-badge">007</div>
+      <div>
+        <div class="brand-title">Email Vault</div>
+        <div class="brand-sub">AES-256-GCM · Google Sheets Sync</div>
+      </div>
+    </div>
+    <h1>Mở khóa kho lưu trữ</h1>
+    <p>Nhập tên tài khoản và mật khẩu kho của bạn để giải mã dữ liệu.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>Tên đăng nhập</label>
+        <input id="username" autocomplete="username" required placeholder="VD: rayn007">
+      </div>
+      <div class="field">
+        <label>Mật khẩu kho</label>
+        <div class="input-wrap">
+          <input id="masterPassword" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu giải mã">
+          <button type="button" class="input-action" id="toggleLoginPw">Hiện</button>
+        </div>
+      </div>
+      <button class="btn primary full" id="loginBtn" type="submit" style="margin-top:6px">Mở kho ngay →</button>
+    </form>
+    <div id="authError" class="tiny" style="color:var(--danger);margin-top:10px;font-weight:600"></div>
+    <div class="auth-tip">
+      <span>🛡️</span>
+      <div><b>Ghi chú:</b> Lần đầu đăng nhập trên trình duyệt mới, nhập tên + mật khẩu bạn muốn đặt để khởi tạo kho, sau đó bấm <b>Tải từ Sheets</b> nếu đã có dữ liệu sao lưu.</div>
+    </div>
+  </section>
+</div>
+
+<div id="sideOverlay" class="backdrop-close"></div>
+
+<div id="appView" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" style="padding:2px 6px">
+      <div class="brand-badge">007</div>
+      <div>
+        <div class="brand-title">Email Vault</div>
+        <div class="brand-sub">Encrypted Workspace</div>
+      </div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Danh mục</div>
+      <nav class="nav">
+        <button class="active" data-view="all">
+          <span class="nav-left"><span>◈</span><span>Tất cả tài khoản</span></span>
+          <span class="nav-pill" id="navAll">0</span>
+        </button>
+        <button data-view="primary">
+          <span class="nav-left"><span>★</span><span>Email chính</span></span>
+          <span class="nav-pill" id="navPrimary">0</span>
+        </button>
+        <button data-view="secondary">
+          <span class="nav-left"><span>↳</span><span>Email phụ</span></span>
+          <span class="nav-pill" id="navSecondary">0</span>
+        </button>
+        <button data-view="verified">
+          <span class="nav-left"><span>✓</span><span>Đã xác minh</span></span>
+          <span class="nav-pill" id="navVerified">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Google Sheets & Sao lưu</div>
+      <nav class="nav">
+        <button id="pushBtn" type="button"><span class="nav-left"><span>↑</span><span>Đẩy lên Sheets</span></span></button>
+        <button id="pullBtn" type="button"><span class="nav-left"><span>↓</span><span>Tải từ Sheets</span></span></button>
+        <button id="exportBtn" type="button"><span class="nav-left"><span>⤓</span><span>Xuất file JSON</span></span></button>
+        <button id="importBtn" type="button"><span class="nav-left"><span>⤒</span><span>Nhập file JSON</span></span></button>
+        <input id="importFile" type="file" accept="application/json" class="hidden">
+      </nav>
+    </div>
+
+    <div class="side-bottom">
+      <div class="status-bar">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="syncStatus">Sẵn sàng (cục bộ)</span>
+      </div>
+      <button class="btn ghost" style="justify-content:flex-start" id="logoutBtn" type="button">⎋ Khóa kho ngay</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn ghost mobile-menu" id="menuBtn" type="button">☰</button>
+        <h2>Quản lý tài khoản</h2>
+        <span class="user-chip"><span class="user-avatar" id="userAvatar">R</span><span id="userTitle">rayn007</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="quickPushBtn" type="button" title="Đồng bộ nhanh lên Google Sheets">↑ Đồng bộ</button>
+        <button class="btn primary" id="addPrimaryBtn" type="button">＋ Email chính</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat accent">
+          <div><div class="stat-label">Tổng tài khoản</div><div class="stat-num" id="statTotal">0</div></div>
+          <div class="stat-icon">◈</div>
+        </div>
+        <div class="stat">
+          <div><div class="stat-label">Email chính</div><div class="stat-num" id="statPrimary">0</div></div>
+          <div class="stat-icon">★</div>
+        </div>
+        <div class="stat">
+          <div><div class="stat-label">Email phụ</div><div class="stat-num" id="statSecondary">0</div></div>
+          <div class="stat-icon">↳</div>
+        </div>
+        <div class="stat">
+          <div><div class="stat-label">Đã xác minh</div><div class="stat-num" id="statVerified">0</div></div>
+          <div class="stat-icon">✓</div>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Cây liên kết</h3>
+            <div style="display:flex;gap:4px">
+              <button class="btn ghost sm" id="expandAllBtn" type="button">Mở hết</button>
+              <button class="btn ghost sm" id="collapseAllBtn" type="button">Thu gọn</button>
+            </div>
+          </div>
+          <div class="tree" id="tree"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 id="listTitle">Tất cả tài khoản</h3>
+            <span class="tiny muted" id="listCount">0 mục</span>
+          </div>
+          <div class="list-tools">
+            <div class="searchbox">
+              <span class="muted">⌕</span>
+              <input id="searchInput" placeholder="Tìm email, tên, nền tảng, SĐT...">
+              <span class="kbd">/</span>
+            </div>
+            <button class="btn" id="addSecondaryBtn" type="button" title="Thêm email phụ cho email chính đang chọn">＋ Phụ</button>
+          </div>
+          <div class="account-list" id="accountList"></div>
+        </section>
+      </div>
+
+      <section class="panel detail">
+        <div class="panel-head">
+          <h3>Chi tiết tài khoản</h3>
+          <span class="tiny muted" id="detailHint">Chưa chọn mục nào</span>
+        </div>
+        <div id="detailBody" class="detail-empty">Chọn một tài khoản ở danh sách hoặc cây liên kết để xem thông tin chi tiết.</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZbjIAiTxJF5ewRuHbpu6bDnAXuq1s6eXkb-dyWXKh3kXBAUuSfUiKoU5HzHq7d-Oo/exec';
+const STORAGE_PREFIX = 'ev_sheets_v3_';
+const $ = id => document.getElementById(id);
+
+let masterPass = '', currentUser = '', accounts = [], selectedId = null, currentView = 'all', expanded = new Set(), toastTimer;
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : ('id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2600);
+}
+
+function setStatus(text, state = 'ok') {
+  $('syncStatus').textContent = text;
+  const dot = $('statusDot');
+  dot.className = 'status-dot' + (state === 'busy' ? ' busy' : state === 'err' ? ' err' : '');
+}
+
+async function copyText(text, label = 'nội dung') {
+  if (!text) { toast('Không có ' + label + ' để sao chép.'); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Đã sao chép ' + label + '.');
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('Đã sao chép ' + label + '.');
+  }
+}
+
+function genPassword(len = 16) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+  const arr = crypto.getRandomValues(new Uint32Array(len));
+  return Array.from(arr, n => chars[n % chars.length]).join('');
+}
+
+function b64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function unb64(str) {
+  const bin = atob(str);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveKey(password, saltBytes) {
+  const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: saltBytes, iterations: 200000, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptVault(list, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt);
+  const plain = new TextEncoder().encode(JSON.stringify(list));
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+  return JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), data: b64(cipher) });
+}
+
+async function decryptVault(blob, password) {
+  if (!blob) return [];
+  const parsed = JSON.parse(blob);
+  const key = await deriveKey(password, unb64(parsed.salt));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(parsed.iv) }, key, unb64(parsed.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function storageKey(user) { return STORAGE_PREFIX + user.trim().toLowerCase(); }
+
+async function callSheet(payload) {
+  if (!GAS_URL.startsWith('https://script.google.com/')) {
+    throw new Error('Chưa điền GAS_URL (/exec)');
+  }
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  if (text.indexOf('accounts.google.com') !== -1) {
+    throw new Error('Web App đang khóa quyền truy cập (cần chọn Anyone)');
+  }
+  const json = JSON.parse(text);
+  if (!json.ok) throw new Error(json.error || 'Lỗi từ Google Sheets');
+  return json;
+}
+
+$('toggleLoginPw').onclick = () => {
+  const inp = $('masterPassword');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('toggleLoginPw').textContent = show ? 'Ẩn' : 'Hiện';
+};
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const user = $('username').value.trim().toLowerCase();
+  const pass = $('masterPassword').value;
+  $('authError').textContent = '';
+
+  try {
+    const localBlob = localStorage.getItem(storageKey(user));
+    accounts = localBlob ? await decryptVault(localBlob, pass) : [];
+    currentUser = user;
+    masterPass = pass;
+    accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id));
+    if (accounts.length && !selectedId) selectedId = accounts[0].id;
+
+    $('authView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('userTitle').textContent = user;
+    $('userAvatar').textContent = (user[0] || 'U').toUpperCase();
+    setStatus(localBlob ? 'Đã mở khóa (cục bộ)' : 'Kho mới (chưa đồng bộ)', 'ok');
+    render();
+  } catch (_) {
+    $('authError').textContent = 'Sai mật khẩu kho cục bộ cho tài khoản này.';
+  }
+};
+
+function lockVault() {
+  masterPass = '';
+  currentUser = '';
+  accounts = [];
+  selectedId = null;
+  expanded.clear();
+  $('masterPassword').value = '';
+  $('masterPassword').type = 'password';
+  $('toggleLoginPw').textContent = 'Hiện';
+  $('appView').classList.add('hidden');
+  $('authView').classList.remove('hidden');
+}
+$('logoutBtn').onclick = lockVault;
+
+async function saveLocal() {
+  const enc = await encryptVault(accounts, masterPass);
+  localStorage.setItem(storageKey(currentUser), enc);
+  setStatus('Đã lưu cục bộ', 'ok');
+  return enc;
+}
+
+async function pushToSheets() {
+  try {
+    const enc = await saveLocal();
+    setStatus('Đang đẩy lên Sheets...', 'busy');
+    await callSheet({ action: 'push', user: currentUser, cipher: enc });
+    setStatus('Đã đồng bộ Sheets', 'ok');
+    toast('Đã đẩy dữ liệu mã hóa lên Google Sheets.');
+  } catch (err) {
+    setStatus('Lỗi đẩy Sheets', 'err');
+    toast('Lỗi: ' + err.message);
+  }
+}
+
+$('pushBtn').onclick = pushToSheets;
+$('quickPushBtn').onclick = pushToSheets;
+
+$('pullBtn').onclick = async () => {
+  try {
+    setStatus('Đang tải từ Sheets...', 'busy');
+    const r = await callSheet({ action: 'pull', user: currentUser });
+    if (!r.cipher) {
+      setStatus('Sheets trống', 'ok');
+      toast('Chưa có dữ liệu trên Sheets cho tài khoản này.');
+      return;
+    }
+    const pulled = await decryptVault(r.cipher, masterPass);
+    accounts = pulled;
+    localStorage.setItem(storageKey(currentUser), r.cipher);
+    accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id));
+    selectedId = accounts[0]?.id || null;
+    setStatus('Đã tải từ Sheets', 'ok');
+    render();
+    toast('Đã tải và giải mã dữ liệu từ Sheets.');
+  } catch (err) {
+    setStatus('Lỗi tải Sheets', 'err');
+    toast('Lỗi: ' + err.message);
+  }
+};
+
+function findAcc(id) { return accounts.find(a => a.id === id); }
+function childrenOf(id) { return accounts.filter(a => a.parentId === id); }
+function filtered() {
+  const q = $('searchInput').value.trim().toLowerCase();
+  return accounts.filter(a => {
+    if (currentView === 'primary' && a.parentId) return false;
+    if (currentView === 'secondary' && !a.parentId) return false;
+    if (currentView === 'verified' && a.status !== 'verified') return false;
+    if (q && ![a.email, a.name, a.provider, a.recovery, a.phone, a.notes].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function render() {
+  const total = accounts.length;
+  const prim = accounts.filter(a => !a.parentId).length;
+  const sec = accounts.filter(a => a.parentId).length;
+  const ver = accounts.filter(a => a.status === 'verified').length;
+
+  $('statTotal').textContent = total;
+  $('statPrimary').textContent = prim;
+  $('statSecondary').textContent = sec;
+  $('statVerified').textContent = ver;
+
+  $('navAll').textContent = total;
+  $('navPrimary').textContent = prim;
+  $('navSecondary').textContent = sec;
+  $('navVerified').textContent = ver;
+
+  renderTree();
+  renderList();
+  renderDetail();
+}
+
+function renderTree() {
+  const roots = accounts.filter(a => !a.parentId);
+  if (!roots.length) {
+    $('tree').innerHTML = '<div class="detail-empty">Chưa có email chính nào.</div>';
+    return;
+  }
+  $('tree').innerHTML = roots.map(a => {
+    const kids = childrenOf(a.id);
+    const open = expanded.has(a.id);
+    return `<div class="tree-item ${selectedId === a.id ? 'selected' : ''}" data-sel="${esc(a.id)}">
+      <span class="tree-exp" data-exp="${esc(a.id)}">${kids.length ? (open ? '▾' : '▸') : '•'}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.email || a.name)}</span>
+      <span class="tree-count">${kids.length}</span>
+    </div>${open && kids.length ? `<div class="tree-children">${kids.map(k =>
+      `<div class="tree-item ${selectedId === k.id ? 'selected' : ''}" data-sel="${esc(k.id)}">
+        <span style="color:var(--muted)">↳</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k.email || k.name)}</span>
+      </div>`
+    ).join('')}</div>` : ''}`;
+  }).join('');
+
+  $('tree').querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { selectedId = el.dataset.sel; render(); });
+  $('tree').querySelectorAll('[data-exp]').forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    const id = el.dataset.exp;
+    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+    renderTree();
+  });
+}
+
+function renderList() {
+  const arr = filtered();
+  $('listTitle').textContent = ({ all: 'Tất cả tài khoản', primary: 'Email chính', secondary: 'Email phụ', verified: 'Đã xác minh' })[currentView];
+  $('listCount').textContent = arr.length + ' mục';
+  if (!arr.length) {
+    $('accountList').innerHTML = '<div class="detail-empty">Không tìm thấy tài khoản phù hợp.</div>';
+    return;
+  }
+  $('accountList').innerHTML = arr.map(a => {
+    const badge = (a.provider || a.email || 'E').slice(0, 2).toUpperCase();
+    return `<div class="account-row ${selectedId === a.id ? 'selected' : ''}" data-id="${esc(a.id)}">
+      <div class="provider-badge">${esc(badge)}</div>
+      <div class="account-meta">
+        <strong>${esc(a.email || a.name)}</strong>
+        <span>${esc(a.name ? a.name + ' · ' : '')}${esc(a.provider || 'Email')} · ${a.parentId ? 'Email phụ' : 'Email chính'}</span>
+      </div>
+      <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
+    </div>`;
+  }).join('');
+
+  $('accountList').querySelectorAll('[data-id]').forEach(el => el.onclick = () => {
+    selectedId = el.dataset.id;
+    const item = findAcc(selectedId);
+    if (item && item.parentId) expanded.add(item.parentId);
+    render();
+  });
+}
+
+function renderDetail() {
+  const a = findAcc(selectedId);
+  if (!a) {
+    $('detailBody').className = 'detail-empty';
+    $('detailBody').textContent = 'Chọn một tài khoản ở danh sách hoặc cây liên kết để xem thông tin chi tiết.';
+    $('detailHint').textContent = 'Chưa chọn mục nào';
+    return;
+  }
+  $('detailBody').className = 'detail-body';
+  const parent = a.parentId ? findAcc(a.parentId) : null;
+  $('detailHint').textContent = a.parentId ? ('Thuộc email chính: ' + (parent?.email || 'Không rõ')) : 'Tài khoản gốc';
+  const kids = childrenOf(a.id);
+
+  $('detailBody').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-title">
+          <h3>${esc(a.email)}</h3>
+          <span class="role-pill">${a.parentId ? 'Email phụ' : 'Email chính'}</span>
+          <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
+        </div>
+        <div class="tiny muted" style="margin-top:4px">${esc(a.name || 'Chưa đặt tên hiển thị')} · Nền tảng: ${esc(a.provider || 'Khác')}</div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn sm" id="copyEmailBtn" type="button">Copy Email</button>
+        <button class="btn sm" id="editBtn" type="button">Sửa</button>
+        ${!a.parentId ? '<button class="btn sm" id="subBtn" type="button">＋ Email phụ</button>' : ''}
+        <button class="btn sm danger" id="delBtn" type="button">Xóa</button>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="info">
+        <div class="info-top">
+          <label>Mật khẩu</label>
+          <div class="info-btns">
+            <button class="chip-btn" id="showPw" type="button">Hiện</button>
+            <button class="chip-btn" id="copyPwBtn" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="info-val mono" id="pwVal">••••••••••••</div>
+      </div>
+
+      <div class="info">
+        <div class="info-top">
+          <label>Email khôi phục</label>
+          ${a.recovery ? '<button class="chip-btn" id="copyRecBtn" type="button">Copy</button>' : ''}
+        </div>
+        <div class="info-val">${esc(a.recovery || '—')}</div>
+      </div>
+
+      <div class="info">
+        <div class="info-top">
+          <label>Số điện thoại</label>
+          ${a.phone ? '<button class="chip-btn" id="copyPhoneBtn" type="button">Copy</button>' : ''}
+        </div>
+        <div class="info-val">${esc(a.phone || '—')}</div>
+      </div>
+
+      <div class="info">
+        <div class="info-top"><label>Nền tảng</label></div>
+        <div class="info-val">${esc(a.provider || '—')}</div>
+      </div>
+
+      <div class="info" style="grid-column:1/-1">
+        <div class="info-top"><label>Ghi chú</label></div>
+        <div class="info-val" style="white-space:pre-wrap">${esc(a.notes || 'Không có ghi chú.')}</div>
+      </div>
+    </div>
+
+    ${!a.parentId ? `<div class="sub-box">
+      <div class="tiny muted" style="font-weight:700;letter-spacing:.5px;text-transform:uppercase">Email phụ liên kết (${kids.length})</div>
+      ${kids.length ? kids.map(k => `<span class="tag" data-k="${esc(k.id)}">↳ ${esc(k.email)}</span>`).join('') : '<div class="tiny muted" style="margin-top:6px">Chưa có email phụ nào gắn với tài khoản này.</div>'}
+    </div>` : ''}
+  `;
+
+  $('copyEmailBtn').onclick = () => copyText(a.email, 'địa chỉ email');
+  $('copyPwBtn').onclick = () => copyText(a.password, 'mật khẩu');
+  if ($('copyRecBtn')) $('copyRecBtn').onclick = () => copyText(a.recovery, 'email khôi phục');
+  if ($('copyPhoneBtn')) $('copyPhoneBtn').onclick = () => copyText(a.phone, 'số điện thoại');
+
+  $('showPw').onclick = () => {
+    const hidden = $('pwVal').textContent === '••••••••••••';
+    $('pwVal').textContent = hidden ? (a.password || '(Trống)') : '••••••••••••';
+    $('showPw').textContent = hidden ? 'Ẩn' : 'Hiện';
+  };
+  $('editBtn').onclick = () => openModal(a);
+  if ($('subBtn')) $('subBtn').onclick = () => openModal(null, a.id);
+  $('delBtn').onclick = async () => {
+    if (!confirm('Xóa ' + a.email + '?')) return;
+    const ids = [a.id, ...(!a.parentId ? childrenOf(a.id).map(x => x.id) : [])];
+    accounts = accounts.filter(x => !ids.includes(x.id));
+    selectedId = accounts[0]?.id || null;
+    await saveLocal();
+    render();
+    toast('Đã xóa tài khoản.');
+  };
+  $('detailBody').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { selectedId = el.dataset.k; render(); });
+}
+
+function openModal(item = null, parentId = null) {
+  const isEdit = !!item;
+  $('modalRoot').innerHTML = `<div class="modal-backdrop" id="mb"><div class="modal">
+    <div class="modal-head"><h3>${isEdit ? 'Chỉnh sửa tài khoản' : parentId ? 'Thêm email phụ' : 'Thêm email chính'}</h3><button class="btn ghost sm" id="xm" type="button">✕</button></div>
+    <form id="mf"><div class="modal-body"><div class="form-grid">
+      <div class="field wide"><label>Địa chỉ Email *</label><input name="email" type="email" required placeholder="name@example.com" value="${esc(item?.email || '')}"></div>
+      <div class="field"><label>Tên gợi nhớ</label><input name="name" placeholder="VD: Mail chính công việc" value="${esc(item?.name || '')}"></div>
+      <div class="field"><label>Nền tảng</label><select name="provider"><option ${item?.provider==='Gmail'?'selected':''}>Gmail</option><option ${item?.provider==='Outlook'?'selected':''}>Outlook</option><option ${item?.provider==='Yahoo'?'selected':''}>Yahoo</option><option ${item?.provider==='Proton'?'selected':''}>Proton</option><option ${item?.provider==='Khác'?'selected':''}>Khác</option></select></div>
+      <div class="field wide">
+        <label><span>Mật khẩu</span><button type="button" class="chip-btn" id="genPwBtn">Tạo mật khẩu mạnh</button></label>
+        <div class="input-wrap">
+          <input id="modalPw" name="password" type="password" placeholder="Nhập hoặc tạo mật khẩu" value="${esc(item?.password || '')}">
+          <button type="button" class="input-action" id="toggleModalPw">Hiện</button>
+        </div>
+      </div>
+      <div class="field"><label>Email khôi phục</label><input name="recovery" type="email" placeholder="backup@example.com" value="${esc(item?.recovery || '')}"></div>
+      <div class="field"><label>Số điện thoại</label><input name="phone" placeholder="09xx..." value="${esc(item?.phone || '')}"></div>
+      <div class="field wide"><label>Trạng thái xác minh</label><select name="status"><option value="pending" ${item?.status!=='verified'?'selected':''}>Chưa xác minh</option><option value="verified" ${item?.status==='verified'?'selected':''}>Đã xác minh</option></select></div>
+      <div class="field wide"><label>Ghi chú</label><textarea name="notes" placeholder="Mã dự phòng 2FA, câu hỏi bảo mật...">${esc(item?.notes || '')}</textarea></div>
+    </div></div>
+    <div class="modal-foot"><button type="button" class="btn" id="cm">Hủy</button><button type="submit" class="btn primary">Lưu tài khoản</button></div></form>
+  </div></div>`;
+
+  const close = () => { $('modalRoot').innerHTML = ''; };
+  $('xm').onclick = close;
+  $('cm').onclick = close;
+  $('mb').onclick = e => { if (e.target.id === 'mb') close(); };
+
+  $('toggleModalPw').onclick = () => {
+    const inp = $('modalPw');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('toggleModalPw').textContent = show ? 'Ẩn' : 'Hiện';
+  };
+  $('genPwBtn').onclick = () => {
+    $('modalPw').value = genPassword(16);
+    $('modalPw').type = 'text';
+    $('toggleModalPw').textContent = 'Ẩn';
+  };
+
+  $('mf').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const email = String(f.get('email')).trim();
+    const obj = {
+      id: item?.id || uid(),
+      parentId: item?.parentId || parentId || null,
+      email,
+      name: String(f.get('name')).trim(),
+      provider: f.get('provider'),
+      password: String(f.get('password')),
+      recovery: String(f.get('recovery')).trim(),
+      phone: String(f.get('phone')).trim(),
+      status: f.get('status'),
+      notes: String(f.get('notes')).trim()
+    };
+    if (isEdit) accounts = accounts.map(x => x.id === item.id ? obj : x);
+    else accounts.push(obj);
+    if (parentId) expanded.add(parentId);
+    else expanded.add(obj.id);
+    selectedId = obj.id;
+    await saveLocal();
+    close();
+    render();
+    toast('Đã lưu tài khoản vào bộ nhớ cục bộ.');
+  };
+}
+
+$('addPrimaryBtn').onclick = () => openModal();
+$('addSecondaryBtn').onclick = () => {
+  const cur = findAcc(selectedId);
+  const p = cur?.parentId ? findAcc(cur.parentId) : (cur || accounts.find(a => !a.parentId));
+  if (!p) { toast('Hãy tạo ít nhất 1 email chính trước.'); return; }
+  openModal(null, p.id);
+};
+
+$('searchInput').oninput = renderList;
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !$('appView').classList.contains('hidden')) {
+    e.preventDefault();
+    $('searchInput').focus();
+  }
+});
+
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  currentView = b.dataset.view;
+  render();
+  closeSidebar();
+});
+
+$('expandAllBtn').onclick = () => { accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id)); renderTree(); };
+$('collapseAllBtn').onclick = () => { expanded.clear(); renderTree(); };
+
+function closeSidebar() { $('sidebar').classList.remove('open'); $('sideOverlay').classList.remove('show'); }
+$('menuBtn').onclick = () => { $('sidebar').classList.toggle('open'); $('sideOverlay').classList.toggle('show'); };
+$('sideOverlay').onclick = closeSidebar;
+
+$('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify({ user: currentUser, exportedAt: new Date().toISOString(), cipher: localStorage.getItem(storageKey(currentUser)) || '' }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `vault-${currentUser}-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Đã xuất bản sao lưu JSON mã hóa.');
+};
+
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    accounts = await decryptVault(parsed.cipher, masterPass);
+    await saveLocal();
+    accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id));
+    selectedId = accounts[0]?.id || null;
+    render();
+    toast('Đã nhập và giải mã bản sao lưu.');
+  } catch (_) {
+    toast('File không hợp lệ hoặc sai mật khẩu kho hiện tại.');
+  }
+  e.target.value = '';
+};
+</script>
+</body>
+</html>
