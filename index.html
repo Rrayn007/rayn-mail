@@ -27,7 +27,7 @@
   --warn-soft:rgba(245,184,65,.12);
   --danger:#ff5c6c;
   --shadow:0 24px 60px rgba(0,0,0,.55);
-  --radius:14px;
+  --radius:16px;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -38,14 +38,14 @@ body{
     radial-gradient(700px 420px at 10% 110%, rgba(255,255,255,.03), transparent 60%),
     var(--bg);
   color:var(--text);
-  font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font:14px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;transition:all .16s ease}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
-.tiny{font-size:11px}
+.tiny{font-size:11.5px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
 
 /* Scrollbar */
@@ -54,66 +54,82 @@ button{cursor:pointer;transition:all .16s ease}
 ::-webkit-scrollbar-thumb{background:#263244;border-radius:99px}
 ::-webkit-scrollbar-thumb:hover{background:#384963}
 
+/* Color Tags */
+.c-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;letter-spacing:.2px;
+  padding:3px 9px;border-radius:99px;border:1px solid transparent;
+  line-height:1.35;white-space:nowrap;
+}
+.c-tag.red{color:#ff7b6b;background:rgba(255,70,46,.14);border-color:rgba(255,70,46,.36)}
+.c-tag.amber{color:#ffcb6b;background:rgba(245,184,65,.14);border-color:rgba(245,184,65,.36)}
+.c-tag.emerald{color:#4ae3aa;background:rgba(39,201,143,.14);border-color:rgba(39,201,143,.36)}
+.c-tag.cyan{color:#5ce1e6;background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.36)}
+.c-tag.violet{color:#c49bff;background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.38)}
+.c-tag.pink{color:#ff85b3;background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.36)}
+.c-tag.slate{color:#d0dae8;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.34)}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
 /* Brand Mark */
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
 .brand-badge{
-  width:38px;height:38px;border-radius:11px;
+  width:40px;height:40px;border-radius:12px;
   background:linear-gradient(145deg,var(--accent),#b8220f);
-  color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px;letter-spacing:.5px;
   box-shadow:0 10px 24px rgba(255,70,46,.28);
   flex:none;
 }
-.brand-title{font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.2}
-.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase;margin-top:2px}
+.brand-title{font-weight:800;font-size:15.5px;letter-spacing:-.2px;line-height:1.25}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase;margin-top:3px}
 
 /* Auth Screen */
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:28px}
 .auth-card{
-  width:min(430px,100%);
+  width:min(440px,100%);
   background:linear-gradient(180deg,var(--surface-2),var(--surface));
   border:1px solid var(--line);
-  border-radius:20px;
-  padding:32px;
+  border-radius:22px;
+  padding:36px;
   box-shadow:var(--shadow);
 }
-.auth-card .brand{margin-bottom:26px}
-.auth-card h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.5px}
-.auth-card p{margin:0 0 22px;color:var(--muted);font-size:13px}
+.auth-card .brand{margin-bottom:28px}
+.auth-card h1{margin:0 0 8px;font-size:25px;font-weight:800;letter-spacing:-.5px}
+.auth-card p{margin:0 0 24px;color:var(--muted);font-size:13.5px}
 .auth-tip{
-  display:flex;gap:10px;align-items:flex-start;
-  margin-top:18px;padding:12px 13px;
-  border-radius:11px;background:rgba(255,255,255,.025);border:1px solid var(--line);
-  color:var(--text-soft);font-size:12px;line-height:1.45;
+  display:flex;gap:12px;align-items:flex-start;
+  margin-top:22px;padding:14px 15px;
+  border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);
+  color:var(--text-soft);font-size:12.5px;line-height:1.5;
 }
 .auth-tip b{color:var(--text)}
 
 /* Form Controls */
-.field{display:grid;gap:6px;margin:14px 0}
+.field{display:grid;gap:8px;margin:16px 0}
 .field label{
   font-size:11px;font-weight:700;letter-spacing:.6px;
   color:var(--text-soft);text-transform:uppercase;
-  display:flex;justify-content:space-between;align-items:center;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
 }
 .input-wrap{position:relative;display:flex;align-items:center}
-.field input,.field textarea,.field select,.searchbox input{
+.field input,.field textarea,.field select,.searchbox input,.filter-select{
   width:100%;
   background:#090d14;
   border:1px solid var(--line);
-  border-radius:10px;
-  padding:10px 12px;
+  border-radius:11px;
+  padding:11px 14px;
   color:var(--text);
   outline:none;
   transition:border-color .16s,box-shadow .16s;
 }
-.field input:focus,.field textarea:focus,.field select:focus,.searchbox:focus-within{
+.field input:focus,.field textarea:focus,.field select:focus,.searchbox:focus-within,.filter-select:focus{
   border-color:var(--accent);
   box-shadow:0 0 0 3px var(--accent-soft);
 }
-.field textarea{min-height:80px;resize:vertical}
+.field textarea{min-height:88px;resize:vertical}
 .input-action{
-  position:absolute;right:8px;
+  position:absolute;right:9px;
   border:0;background:transparent;color:var(--muted);
-  font-size:11px;font-weight:600;padding:4px 7px;border-radius:6px;
+  font-size:11.5px;font-weight:600;padding:5px 8px;border-radius:7px;
 }
 .input-action:hover{color:var(--text);background:var(--surface-3)}
 
@@ -122,10 +138,10 @@ button{cursor:pointer;transition:all .16s ease}
   border:1px solid var(--line);
   background:var(--surface-2);
   color:var(--text);
-  padding:8px 13px;
-  border-radius:10px;
+  padding:9px 15px;
+  border-radius:11px;
   font-weight:650;font-size:13px;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
   white-space:nowrap;
 }
 .btn:hover{background:var(--surface-3);border-color:var(--line-strong)}
@@ -135,26 +151,26 @@ button{cursor:pointer;transition:all .16s ease}
 .btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--line)}
 .btn.danger{color:#ff8f9a;border-color:rgba(255,92,108,.35);background:rgba(255,92,108,.08)}
 .btn.danger:hover{background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.55)}
-.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:8px}
-.btn.full{width:100%;padding:11px 14px;font-size:14px}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn.full{width:100%;padding:12px 16px;font-size:14px}
 
 /* App Shell */
-.app{min-height:100vh;display:grid;grid-template-columns:256px 1fr}
+.app{min-height:100vh;display:grid;grid-template-columns:268px 1fr}
 .sidebar{
   background:var(--surface);
   border-right:1px solid var(--line);
-  padding:20px 14px;
-  display:flex;flex-direction:column;gap:22px;
+  padding:24px 16px;
+  display:flex;flex-direction:column;gap:26px;
 }
-.side-group{display:grid;gap:6px}
+.side-group{display:grid;gap:8px}
 .side-label{
   font-size:10px;letter-spacing:1.3px;color:var(--muted);
-  font-weight:800;padding:0 10px;text-transform:uppercase;
+  font-weight:800;padding:0 12px;text-transform:uppercase;
 }
-.nav{display:grid;gap:3px}
+.nav{display:grid;gap:5px}
 .nav button{
   border:1px solid transparent;background:transparent;color:var(--text-soft);
-  text-align:left;padding:9px 11px;border-radius:10px;
+  text-align:left;padding:10px 12px;border-radius:11px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   font-weight:550;
 }
@@ -164,191 +180,217 @@ button{cursor:pointer;transition:all .16s ease}
   border-color:var(--accent-border);
   color:#fff;font-weight:650;
 }
-.nav-left{display:flex;align-items:center;gap:9px;min-width:0}
+.nav-left{display:flex;align-items:center;gap:10px;min-width:0}
 .nav-pill{
-  font-size:11px;padding:1px 7px;border-radius:99px;
+  font-size:11px;padding:2px 8px;border-radius:99px;
   background:var(--surface-3);color:var(--muted);font-weight:700;
 }
 .nav button.active .nav-pill{background:var(--accent);color:#fff}
 
 .side-bottom{
-  margin-top:auto;border-top:1px solid var(--line);padding-top:14px;
-  display:grid;gap:8px;
+  margin-top:auto;border-top:1px solid var(--line);padding-top:16px;
+  display:grid;gap:10px;
 }
 .status-bar{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 10px;border-radius:9px;background:#090d14;border:1px solid var(--line);
-  font-size:11.5px;color:var(--text-soft);
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;border-radius:10px;background:#090d14;border:1px solid var(--line);
+  font-size:12px;color:var(--text-soft);
 }
-.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 .status-dot.busy{background:var(--warn)}
 .status-dot.err{background:var(--danger)}
 
 /* Main Area */
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{
-  height:66px;border-bottom:1px solid var(--line);
-  background:rgba(14,19,27,.78);backdrop-filter:blur(10px);
+  height:72px;border-bottom:1px solid var(--line);
+  background:rgba(14,19,27,.82);backdrop-filter:blur(10px);
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 26px;gap:14px;position:sticky;top:0;z-index:10;
+  padding:0 32px;gap:16px;position:sticky;top:0;z-index:10;
 }
-.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
-.topbar h2{margin:0;font-size:16px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar h2{margin:0;font-size:17px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-chip{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:4px 10px;border-radius:99px;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 12px;border-radius:99px;
   background:var(--surface-2);border:1px solid var(--line);
-  font-size:12px;color:var(--text-soft);
+  font-size:12.5px;color:var(--text-soft);
 }
 .user-avatar{
-  width:20px;height:20px;border-radius:50%;
+  width:22px;height:22px;border-radius:50%;
   background:var(--accent);color:#fff;font-size:11px;font-weight:800;
   display:grid;place-items:center;
 }
-.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
 
-.content{width:100%;max-width:1400px;padding:24px 26px 42px;margin:0 auto}
+.content{width:100%;max-width:1440px;padding:28px 32px 48px;margin:0 auto}
 
 /* Stats */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
 .stat{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;
 }
-.stat-label{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
-.stat-num{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:3px;line-height:1.1}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.stat-num{font-size:27px;font-weight:800;letter-spacing:-.5px;margin-top:4px;line-height:1.1}
 .stat-icon{
-  width:38px;height:38px;border-radius:10px;
+  width:42px;height:42px;border-radius:11px;
   background:var(--surface-2);border:1px solid var(--line);
-  display:grid;place-items:center;font-size:16px;color:var(--text-soft);
+  display:grid;place-items:center;font-size:17px;color:var(--text-soft);
 }
 .stat.accent .stat-icon{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
 
 /* Workspace Grid */
-.workspace{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(400px,1.5fr);gap:14px;align-items:start}
+.workspace{display:grid;grid-template-columns:minmax(280px,.84fr) minmax(420px,1.5fr);gap:18px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .panel-head{
-  padding:13px 16px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:15px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:rgba(255,255,255,.012);
 }
-.panel-head h3{margin:0;font-size:13.5px;font-weight:750;letter-spacing:-.1px}
+.panel-head h3{margin:0;font-size:14px;font-weight:750;letter-spacing:-.1px}
 
 /* Tree */
-.tree{padding:8px;max-height:470px;overflow:auto;display:grid;gap:3px}
+.tree{padding:12px;max-height:490px;overflow:auto;display:grid;gap:6px}
 .tree-item{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 10px;border-radius:9px;cursor:pointer;
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;border-radius:10px;cursor:pointer;
   border:1px solid transparent;color:var(--text-soft);font-size:13px;
 }
 .tree-item:hover{background:var(--surface-2);color:var(--text)}
 .tree-item.selected{background:var(--accent-soft);border-color:var(--accent-border);color:#fff;font-weight:600}
 .tree-exp{
-  width:18px;height:18px;border-radius:5px;display:grid;place-items:center;
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
   color:var(--muted);font-size:12px;flex:none;
 }
 .tree-exp:hover{background:var(--surface-3);color:var(--text)}
-.tree-children{padding-left:20px;margin-left:8px;border-left:1px dashed var(--line-strong);display:grid;gap:3px}
-.tree-count{font-size:11px;color:var(--muted);margin-left:auto;padding:1px 6px;border-radius:6px;background:var(--surface-2)}
+.tree-children{padding-left:22px;margin-left:10px;border-left:1px dashed var(--line-strong);display:grid;gap:5px;margin-top:2px}
+.tree-count{font-size:11px;color:var(--muted);margin-left:auto;padding:2px 7px;border-radius:6px;background:var(--surface-2)}
 
 /* List */
-.list-tools{display:flex;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0b0f16}
+.list-tools{display:flex;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0b0f16;flex-wrap:wrap}
 .searchbox{
-  flex:1;display:flex;align-items:center;gap:8px;
-  background:#090d14;border:1px solid var(--line);border-radius:9px;padding:0 10px;
+  flex:1;min-width:190px;display:flex;align-items:center;gap:9px;
+  background:#090d14;border:1px solid var(--line);border-radius:10px;padding:0 12px;
 }
-.searchbox input{border:0;padding:8px 0;background:transparent;box-shadow:none!important}
+.searchbox input{border:0;padding:9px 0;background:transparent;box-shadow:none!important}
+.filter-select{width:auto;min-width:135px;padding:9px 12px;font-size:12.5px}
 .kbd{
   font-size:10px;color:var(--muted);border:1px solid var(--line);
-  border-radius:5px;padding:1px 5px;background:var(--surface);
+  border-radius:5px;padding:2px 6px;background:var(--surface);
 }
-.account-list{padding:8px;max-height:415px;overflow:auto;display:grid;gap:5px}
+.account-list{padding:12px;max-height:430px;overflow:auto;display:grid;gap:8px}
 .account-row{
-  display:flex;align-items:center;gap:11px;
-  padding:10px 12px;border-radius:10px;cursor:pointer;
-  border:1px solid transparent;background:rgba(255,255,255,.01);
+  display:flex;align-items:center;gap:13px;
+  padding:12px 14px;border-radius:12px;cursor:pointer;
+  border:1px solid transparent;background:rgba(255,255,255,.012);
 }
 .account-row:hover{background:var(--surface-2);border-color:var(--line)}
 .account-row.selected{background:var(--accent-soft);border-color:var(--accent-border)}
 .provider-badge{
-  width:34px;height:34px;border-radius:9px;
+  width:38px;height:38px;border-radius:10px;
   background:var(--surface-3);border:1px solid var(--line);
-  display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--text);
+  display:grid;place-items:center;font-weight:800;font-size:12.5px;color:var(--text);
   flex:none;
 }
 .account-row.selected .provider-badge{background:var(--accent);border-color:var(--accent);color:#fff}
-.account-meta{min-width:0;flex:1}
+.account-meta{min-width:0;flex:1;display:grid;gap:4px}
 .account-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--text)}
-.account-meta span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-meta span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .status{
-  font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;
+  font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;
   background:var(--ok-soft);color:var(--ok);border:1px solid rgba(39,201,143,.28);
   flex:none;
 }
 .status.pending{background:var(--warn-soft);color:var(--warn);border-color:rgba(245,184,65,.28)}
 
 /* Detail Card */
-.detail{margin-top:14px}
-.detail-body{padding:18px}
-.detail-empty{padding:42px 16px;text-align:center;color:var(--muted);font-size:13px}
+.detail{margin-top:18px}
+.detail-body{padding:22px}
+.detail-empty{padding:48px 20px;text-align:center;color:var(--muted);font-size:13.5px}
 .detail-header{
   display:flex;justify-content:space-between;align-items:flex-start;
-  gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);
+  gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);
 }
 .detail-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.detail-title h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+.detail-title h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
 .role-pill{
-  font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;
   background:var(--surface-3);border:1px solid var(--line);color:var(--text-soft);
 }
-.detail-actions{display:flex;gap:7px;flex-wrap:wrap}
-.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
 .info{
-  padding:11px 13px;background:#090d14;border:1px solid var(--line);
-  border-radius:10px;display:flex;flex-direction:column;gap:5px;
+  padding:14px 16px;background:#090d14;border:1px solid var(--line);
+  border-radius:12px;display:flex;flex-direction:column;gap:7px;
 }
-.info-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .info label{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-.info-val{overflow-wrap:anywhere;font-size:13px;color:var(--text);font-weight:500}
-.info-btns{display:flex;gap:4px}
+.info-val{overflow-wrap:anywhere;font-size:13.5px;color:var(--text);font-weight:500}
+.info-btns{display:flex;gap:6px}
 .chip-btn{
   border:1px solid var(--line);background:var(--surface-2);color:var(--text-soft);
-  font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;
+  font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;
 }
 .chip-btn:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
-.sub-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sub-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .tag{
   display:inline-flex;align-items:center;gap:6px;
-  padding:5px 10px;border:1px solid var(--line);background:var(--surface-2);
-  border-radius:99px;font-size:12px;color:var(--text-soft);margin:6px 6px 0 0;cursor:pointer;
+  padding:6px 12px;border:1px solid var(--line);background:var(--surface-2);
+  border-radius:99px;font-size:12px;color:var(--text-soft);margin:8px 8px 0 0;cursor:pointer;
 }
 .tag:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
 
+/* Tag Editor in Modal */
+.tag-editor{
+  background:#090d14;border:1px solid var(--line);border-radius:12px;
+  padding:12px;display:grid;gap:10px;
+}
+.tag-builder{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag-builder input{flex:1;min-width:140px;padding:8px 11px;font-size:13px}
+.color-dots{display:flex;gap:6px;align-items:center}
+.color-dot{
+  width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;
+}
+.color-dot.active{border-color:#fff;transform:scale(1.12)}
+.preset-tags{display:flex;flex-wrap:wrap;gap:6px}
+.preset-btn{
+  border:1px dashed var(--line-strong);background:transparent;color:var(--text-soft);
+  font-size:11px;padding:3px 9px;border-radius:99px;
+}
+.preset-btn:hover{border-color:var(--accent);color:#fff}
+.c-tag button{
+  border:0;background:transparent;color:inherit;padding:0 0 0 3px;
+  font-size:12px;font-weight:800;opacity:.75;
+}
+.c-tag button:hover{opacity:1}
+
 /* Toast & Modal */
 .toast{
-  position:fixed;right:20px;bottom:20px;
+  position:fixed;right:24px;bottom:24px;
   background:var(--surface-3);border:1px solid var(--line-strong);
-  color:#fff;padding:11px 15px;border-radius:11px;
+  color:#fff;padding:12px 16px;border-radius:12px;
   box-shadow:var(--shadow);z-index:60;font-size:13px;font-weight:550;
   border-left:3px solid var(--accent);
 }
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(3,5,8,.82);backdrop-filter:blur(4px);
-  display:grid;place-items:center;padding:16px;z-index:50;
+  display:grid;place-items:center;padding:20px;z-index:50;
 }
 .modal{
-  width:min(560px,100%);max-height:90vh;overflow:auto;
+  width:min(600px,100%);max-height:90vh;overflow:auto;
   background:var(--surface);border:1px solid var(--line-strong);
-  border-radius:16px;box-shadow:var(--shadow);
+  border-radius:18px;box-shadow:var(--shadow);
 }
 .modal-head,.modal-foot{
-  padding:15px 18px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:16px 22px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 .modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
-.modal-head h3{margin:0;font-size:15.5px;font-weight:750}
-.modal-body{padding:16px 18px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.modal-head h3{margin:0;font-size:16px;font-weight:750}
+.modal-body{padding:18px 22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .form-grid .wide{grid-column:1/-1}
 .mobile-menu{display:none}
 .backdrop-close{display:none}
@@ -360,14 +402,14 @@ button{cursor:pointer;transition:all .16s ease}
 @media(max-width:740px){
   .app{grid-template-columns:1fr}
   .sidebar{
-    position:fixed;z-index:40;inset:0 auto 0 0;width:256px;
+    position:fixed;z-index:40;inset:0 auto 0 0;width:268px;
     transform:translateX(-105%);transition:.2s ease;box-shadow:var(--shadow);
   }
   .sidebar.open{transform:translateX(0)}
   .backdrop-close.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
   .mobile-menu{display:inline-flex}
-  .topbar{padding:0 16px}
-  .content{padding:18px 16px 32px}
+  .topbar{padding:0 18px}
+  .content{padding:20px 18px 36px}
   .detail-grid,.form-grid{grid-template-columns:1fr}
   .form-grid .wide{grid-column:auto}
 }
@@ -381,11 +423,11 @@ button{cursor:pointer;transition:all .16s ease}
       <div class="brand-badge">007</div>
       <div>
         <div class="brand-title">Email Vault</div>
-        <div class="brand-sub">AES-256-GCM · Google Sheets Sync</div>
+        <div class="brand-sub">AES-256-GCM · Google Sheets Auto-Sync</div>
       </div>
     </div>
     <h1>Mở khóa kho lưu trữ</h1>
-    <p>Nhập tên tài khoản và mật khẩu kho của bạn để giải mã dữ liệu.</p>
+    <p>Nhập tên tài khoản và mật khẩu kho của bạn để giải mã và tự động đồng bộ.</p>
     <form id="loginForm">
       <div class="field">
         <label>Tên đăng nhập</label>
@@ -398,12 +440,12 @@ button{cursor:pointer;transition:all .16s ease}
           <button type="button" class="input-action" id="toggleLoginPw">Hiện</button>
         </div>
       </div>
-      <button class="btn primary full" id="loginBtn" type="submit" style="margin-top:6px">Mở kho ngay →</button>
+      <button class="btn primary full" id="loginBtn" type="submit" style="margin-top:8px">Mở kho ngay →</button>
     </form>
-    <div id="authError" class="tiny" style="color:var(--danger);margin-top:10px;font-weight:600"></div>
+    <div id="authError" class="tiny" style="color:var(--danger);margin-top:12px;font-weight:600"></div>
     <div class="auth-tip">
       <span>🛡️</span>
-      <div><b>Ghi chú:</b> Lần đầu đăng nhập trên trình duyệt mới, nhập tên + mật khẩu bạn muốn đặt để khởi tạo kho, sau đó bấm <b>Tải từ Sheets</b> nếu đã có dữ liệu sao lưu.</div>
+      <div><b>Tự động đồng bộ:</b> Khi đăng nhập trên thiết bị mới, hệ thống tự tải và giải mã dữ liệu từ Google Sheets. Mọi thay đổi sau đó cũng tự động đẩy lên Sheets.</div>
     </div>
   </section>
 </div>
@@ -456,7 +498,7 @@ button{cursor:pointer;transition:all .16s ease}
     <div class="side-bottom">
       <div class="status-bar">
         <span class="status-dot" id="statusDot"></span>
-        <span id="syncStatus">Sẵn sàng (cục bộ)</span>
+        <span id="syncStatus">Sẵn sàng (tự động đồng bộ)</span>
       </div>
       <button class="btn ghost" style="justify-content:flex-start" id="logoutBtn" type="button">⎋ Khóa kho ngay</button>
     </div>
@@ -470,7 +512,7 @@ button{cursor:pointer;transition:all .16s ease}
         <span class="user-chip"><span class="user-avatar" id="userAvatar">R</span><span id="userTitle">rayn007</span></span>
       </div>
       <div class="topbar-actions">
-        <button class="btn" id="quickPushBtn" type="button" title="Đồng bộ nhanh lên Google Sheets">↑ Đồng bộ</button>
+        <button class="btn" id="quickPushBtn" type="button" title="Đồng bộ ngay lên Google Sheets">↑ Đồng bộ</button>
         <button class="btn primary" id="addPrimaryBtn" type="button">＋ Email chính</button>
       </div>
     </header>
@@ -499,7 +541,7 @@ button{cursor:pointer;transition:all .16s ease}
         <section class="panel">
           <div class="panel-head">
             <h3>Cây liên kết</h3>
-            <div style="display:flex;gap:4px">
+            <div style="display:flex;gap:6px">
               <button class="btn ghost sm" id="expandAllBtn" type="button">Mở hết</button>
               <button class="btn ghost sm" id="collapseAllBtn" type="button">Thu gọn</button>
             </div>
@@ -515,9 +557,12 @@ button{cursor:pointer;transition:all .16s ease}
           <div class="list-tools">
             <div class="searchbox">
               <span class="muted">⌕</span>
-              <input id="searchInput" placeholder="Tìm email, tên, nền tảng, SĐT...">
+              <input id="searchInput" placeholder="Tìm email, tên, tag, nền tảng, SĐT...">
               <span class="kbd">/</span>
             </div>
+            <select id="tagFilter" class="filter-select" title="Lọc theo tag màu">
+              <option value="">Tất cả tag</option>
+            </select>
             <button class="btn" id="addSecondaryBtn" type="button" title="Thêm email phụ cho email chính đang chọn">＋ Phụ</button>
           </div>
           <div class="account-list" id="accountList"></div>
@@ -543,10 +588,37 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZbjIAiTxJF5ewRuHbpu6b
 const STORAGE_PREFIX = 'ev_sheets_v3_';
 const $ = id => document.getElementById(id);
 
-let masterPass = '', currentUser = '', accounts = [], selectedId = null, currentView = 'all', expanded = new Set(), toastTimer;
+const TAG_COLORS = [
+  { id: 'red', label: 'Đỏ cam', hex: '#ff462e' },
+  { id: 'amber', label: 'Vàng', hex: '#f5b841' },
+  { id: 'emerald', label: 'Xanh lá', hex: '#27c98f' },
+  { id: 'cyan', label: 'Xanh dương', hex: '#38bdf8' },
+  { id: 'violet', label: 'Tím', hex: '#a855f7' },
+  { id: 'pink', label: 'Hồng', hex: '#f43f5e' },
+  { id: 'slate', label: 'Xám sáng', hex: '#94a3b8' }
+];
+
+const PRESET_TAGS = [
+  { text: 'Quan trọng', color: 'red' },
+  { text: 'Công việc', color: 'cyan' },
+  { text: 'Tài chính', color: 'emerald' },
+  { text: 'Mạng xã hội', color: 'violet' },
+  { text: 'Game / Giải trí', color: 'amber' },
+  { text: 'Dự phòng', color: 'slate' }
+];
+
+let masterPass = '', currentUser = '', accounts = [], selectedId = null, currentView = 'all', expanded = new Set(), toastTimer, autoSyncTimer = null;
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : ('id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function renderTagsHtml(tags, removable = false) {
+  if (!Array.isArray(tags) || !tags.length) return '';
+  return `<div class="tag-row">${tags.map((t, idx) => {
+    const color = TAG_COLORS.some(c => c.id === t.color) ? t.color : 'slate';
+    return `<span class="c-tag ${color}">${esc(t.text)}${removable ? `<button type="button" data-rm-tag="${idx}" title="Xóa tag">×</button>` : ''}</span>`;
+  }).join('')}</div>`;
+}
 
 function toast(msg) {
   $('toast').textContent = msg;
@@ -657,27 +729,63 @@ $('loginForm').onsubmit = async e => {
   const user = $('username').value.trim().toLowerCase();
   const pass = $('masterPassword').value;
   $('authError').textContent = '';
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang mở khóa...';
 
   try {
     const localBlob = localStorage.getItem(storageKey(user));
-    accounts = localBlob ? await decryptVault(localBlob, pass) : [];
+    let statusMsg = 'Đã mở khóa (cục bộ)';
+    let statusType = 'ok';
+
+    if (localBlob) {
+      accounts = await decryptVault(localBlob, pass);
+    } else if (GAS_URL.startsWith('https://script.google.com/')) {
+      btn.textContent = 'Đang tải dữ liệu từ Sheets...';
+      try {
+        const r = await callSheet({ action: 'pull', user });
+        if (r.cipher) {
+          accounts = await decryptVault(r.cipher, pass);
+          localStorage.setItem(storageKey(user), r.cipher);
+          statusMsg = 'Đã tải & đồng bộ từ Sheets';
+        } else {
+          accounts = [];
+          statusMsg = 'Kho mới (sẵn sàng tự động đồng bộ)';
+        }
+      } catch (cloudErr) {
+        if (cloudErr instanceof DOMException || String(cloudErr).includes('OperationError')) {
+          throw new Error('Sai mật khẩu giải mã dữ liệu trên Google Sheets.');
+        }
+        accounts = [];
+        statusMsg = 'Chế độ cục bộ (chưa kết nối Sheets)';
+        statusType = 'err';
+      }
+    } else {
+      accounts = [];
+      statusMsg = 'Kho mới (cục bộ)';
+    }
+
     currentUser = user;
     masterPass = pass;
     accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id));
-    if (accounts.length && !selectedId) selectedId = accounts[0].id;
+    selectedId = accounts[0]?.id || null;
 
     $('authView').classList.add('hidden');
     $('appView').classList.remove('hidden');
     $('userTitle').textContent = user;
     $('userAvatar').textContent = (user[0] || 'U').toUpperCase();
-    setStatus(localBlob ? 'Đã mở khóa (cục bộ)' : 'Kho mới (chưa đồng bộ)', 'ok');
+    setStatus(statusMsg, statusType);
     render();
-  } catch (_) {
-    $('authError').textContent = 'Sai mật khẩu kho cục bộ cho tài khoản này.';
+  } catch (err) {
+    $('authError').textContent = err?.message || 'Sai mật khẩu kho cho tài khoản này.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Mở kho ngay →';
   }
 };
 
 function lockVault() {
+  clearTimeout(autoSyncTimer);
   masterPass = '';
   currentUser = '';
   accounts = [];
@@ -698,7 +806,25 @@ async function saveLocal() {
   return enc;
 }
 
+function scheduleAutoPush() {
+  if (!currentUser || !masterPass || !GAS_URL.startsWith('https://script.google.com/')) return;
+  clearTimeout(autoSyncTimer);
+  setStatus('Đang chờ tự động đồng bộ...', 'busy');
+  autoSyncTimer = setTimeout(async () => {
+    try {
+      const enc = await encryptVault(accounts, masterPass);
+      localStorage.setItem(storageKey(currentUser), enc);
+      setStatus('Đang tự động đẩy Sheets...', 'busy');
+      await callSheet({ action: 'push', user: currentUser, cipher: enc });
+      setStatus('Đã tự động đồng bộ Sheets', 'ok');
+    } catch (_) {
+      setStatus('Lỗi tự động đồng bộ (đã lưu cục bộ)', 'err');
+    }
+  }, 800);
+}
+
 async function pushToSheets() {
+  clearTimeout(autoSyncTimer);
   try {
     const enc = await saveLocal();
     setStatus('Đang đẩy lên Sheets...', 'busy');
@@ -715,6 +841,7 @@ $('pushBtn').onclick = pushToSheets;
 $('quickPushBtn').onclick = pushToSheets;
 
 $('pullBtn').onclick = async () => {
+  clearTimeout(autoSyncTimer);
   try {
     setStatus('Đang tải từ Sheets...', 'busy');
     const r = await callSheet({ action: 'pull', user: currentUser });
@@ -739,13 +866,27 @@ $('pullBtn').onclick = async () => {
 
 function findAcc(id) { return accounts.find(a => a.id === id); }
 function childrenOf(id) { return accounts.filter(a => a.parentId === id); }
+
+function updateTagFilterOptions() {
+  const sel = $('tagFilter');
+  const current = sel.value;
+  const uniqueTags = new Set();
+  accounts.forEach(a => (a.tags || []).forEach(t => { if (t && t.text) uniqueTags.add(t.text); }));
+  const sorted = Array.from(uniqueTags).sort((a, b) => a.localeCompare(b, 'vi'));
+  sel.innerHTML = '<option value="">Tất cả tag</option>' + sorted.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if (sorted.includes(current)) sel.value = current;
+}
+
 function filtered() {
   const q = $('searchInput').value.trim().toLowerCase();
+  const tagVal = $('tagFilter').value;
   return accounts.filter(a => {
     if (currentView === 'primary' && a.parentId) return false;
     if (currentView === 'secondary' && !a.parentId) return false;
     if (currentView === 'verified' && a.status !== 'verified') return false;
-    if (q && ![a.email, a.name, a.provider, a.recovery, a.phone, a.notes].join(' ').toLowerCase().includes(q)) return false;
+    const tagTexts = (a.tags || []).map(t => t.text);
+    if (tagVal && !tagTexts.includes(tagVal)) return false;
+    if (q && ![a.email, a.name, a.provider, a.recovery, a.phone, a.notes, ...tagTexts].join(' ').toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -766,6 +907,7 @@ function render() {
   $('navSecondary').textContent = sec;
   $('navVerified').textContent = ver;
 
+  updateTagFilterOptions();
   renderTree();
   renderList();
   renderDetail();
@@ -780,16 +922,20 @@ function renderTree() {
   $('tree').innerHTML = roots.map(a => {
     const kids = childrenOf(a.id);
     const open = expanded.has(a.id);
+    const firstTag = (a.tags || [])[0];
     return `<div class="tree-item ${selectedId === a.id ? 'selected' : ''}" data-sel="${esc(a.id)}">
       <span class="tree-exp" data-exp="${esc(a.id)}">${kids.length ? (open ? '▾' : '▸') : '•'}</span>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.email || a.name)}</span>
+      ${firstTag ? `<span class="c-tag ${esc(firstTag.color || 'slate')}" style="padding:1px 7px;font-size:10px">${esc(firstTag.text)}</span>` : ''}
       <span class="tree-count">${kids.length}</span>
-    </div>${open && kids.length ? `<div class="tree-children">${kids.map(k =>
-      `<div class="tree-item ${selectedId === k.id ? 'selected' : ''}" data-sel="${esc(k.id)}">
+    </div>${open && kids.length ? `<div class="tree-children">${kids.map(k => {
+      const kTag = (k.tags || [])[0];
+      return `<div class="tree-item ${selectedId === k.id ? 'selected' : ''}" data-sel="${esc(k.id)}">
         <span style="color:var(--muted)">↳</span>
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k.email || k.name)}</span>
-      </div>`
-    ).join('')}</div>` : ''}`;
+        ${kTag ? `<span class="c-tag ${esc(kTag.color || 'slate')}" style="padding:1px 7px;font-size:10px;margin-left:auto">${esc(kTag.text)}</span>` : ''}
+      </div>`;
+    }).join('')}</div>` : ''}`;
   }).join('');
 
   $('tree').querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { selectedId = el.dataset.sel; render(); });
@@ -816,8 +962,11 @@ function renderList() {
       <div class="account-meta">
         <strong>${esc(a.email || a.name)}</strong>
         <span>${esc(a.name ? a.name + ' · ' : '')}${esc(a.provider || 'Email')} · ${a.parentId ? 'Email phụ' : 'Email chính'}</span>
+        ${renderTagsHtml(a.tags)}
       </div>
-      <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
+      <div class="row-right">
+        <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
+      </div>
     </div>`;
   }).join('');
 
@@ -844,13 +993,14 @@ function renderDetail() {
 
   $('detailBody').innerHTML = `
     <div class="detail-header">
-      <div>
+      <div style="display:grid;gap:8px">
         <div class="detail-title">
           <h3>${esc(a.email)}</h3>
           <span class="role-pill">${a.parentId ? 'Email phụ' : 'Email chính'}</span>
           <span class="status ${a.status === 'verified' ? '' : 'pending'}">${a.status === 'verified' ? 'Đã xác minh' : 'Chưa xác minh'}</span>
         </div>
-        <div class="tiny muted" style="margin-top:4px">${esc(a.name || 'Chưa đặt tên hiển thị')} · Nền tảng: ${esc(a.provider || 'Khác')}</div>
+        <div class="tiny muted">${esc(a.name || 'Chưa đặt tên hiển thị')} · Nền tảng: ${esc(a.provider || 'Khác')}</div>
+        ${renderTagsHtml(a.tags)}
       </div>
       <div class="detail-actions">
         <button class="btn sm" id="copyEmailBtn" type="button">Copy Email</button>
@@ -901,7 +1051,7 @@ function renderDetail() {
 
     ${!a.parentId ? `<div class="sub-box">
       <div class="tiny muted" style="font-weight:700;letter-spacing:.5px;text-transform:uppercase">Email phụ liên kết (${kids.length})</div>
-      ${kids.length ? kids.map(k => `<span class="tag" data-k="${esc(k.id)}">↳ ${esc(k.email)}</span>`).join('') : '<div class="tiny muted" style="margin-top:6px">Chưa có email phụ nào gắn với tài khoản này.</div>'}
+      ${kids.length ? kids.map(k => `<span class="tag" data-k="${esc(k.id)}">↳ ${esc(k.email)}</span>`).join('') : '<div class="tiny muted" style="margin-top:8px">Chưa có email phụ nào gắn với tài khoản này.</div>'}
     </div>` : ''}
   `;
 
@@ -923,6 +1073,7 @@ function renderDetail() {
     accounts = accounts.filter(x => !ids.includes(x.id));
     selectedId = accounts[0]?.id || null;
     await saveLocal();
+    scheduleAutoPush();
     render();
     toast('Đã xóa tài khoản.');
   };
@@ -931,6 +1082,9 @@ function renderDetail() {
 
 function openModal(item = null, parentId = null) {
   const isEdit = !!item;
+  let draftTags = Array.isArray(item?.tags) ? item.tags.map(t => ({ text: t.text, color: t.color || 'slate' })) : [];
+  let selectedColor = 'red';
+
   $('modalRoot').innerHTML = `<div class="modal-backdrop" id="mb"><div class="modal">
     <div class="modal-head"><h3>${isEdit ? 'Chỉnh sửa tài khoản' : parentId ? 'Thêm email phụ' : 'Thêm email chính'}</h3><button class="btn ghost sm" id="xm" type="button">✕</button></div>
     <form id="mf"><div class="modal-body"><div class="form-grid">
@@ -947,10 +1101,79 @@ function openModal(item = null, parentId = null) {
       <div class="field"><label>Email khôi phục</label><input name="recovery" type="email" placeholder="backup@example.com" value="${esc(item?.recovery || '')}"></div>
       <div class="field"><label>Số điện thoại</label><input name="phone" placeholder="09xx..." value="${esc(item?.phone || '')}"></div>
       <div class="field wide"><label>Trạng thái xác minh</label><select name="status"><option value="pending" ${item?.status!=='verified'?'selected':''}>Chưa xác minh</option><option value="verified" ${item?.status==='verified'?'selected':''}>Đã xác minh</option></select></div>
+
+      <div class="field wide">
+        <label><span>Tag màu phân loại</span><span class="tiny muted">Chọn màu & bấm Thêm</span></label>
+        <div class="tag-editor">
+          <div id="draftTagList"></div>
+          <div class="tag-builder">
+            <input id="tagInput" type="text" maxlength="24" placeholder="Nhập tên tag (VD: Ngân hàng, FB...)">
+            <div class="color-dots" id="colorPicker">
+              ${TAG_COLORS.map(c => `<button type="button" class="color-dot ${c.id === selectedColor ? 'active' : ''}" data-color="${c.id}" title="${c.label}" style="background:${c.hex}"></button>`).join('')}
+            </div>
+            <button type="button" class="btn sm" id="addTagBtn">＋ Thêm tag</button>
+          </div>
+          <div class="preset-tags">
+            ${PRESET_TAGS.map(p => `<button type="button" class="preset-btn" data-preset-text="${esc(p.text)}" data-preset-color="${p.color}">+ ${esc(p.text)}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+
       <div class="field wide"><label>Ghi chú</label><textarea name="notes" placeholder="Mã dự phòng 2FA, câu hỏi bảo mật...">${esc(item?.notes || '')}</textarea></div>
     </div></div>
     <div class="modal-foot"><button type="button" class="btn" id="cm">Hủy</button><button type="submit" class="btn primary">Lưu tài khoản</button></div></form>
   </div></div>`;
+
+  function renderDraftTags() {
+    const box = $('draftTagList');
+    if (!draftTags.length) {
+      box.innerHTML = '<span class="tiny muted">Chưa gắn tag nào cho tài khoản này.</span>';
+      return;
+    }
+    box.innerHTML = renderTagsHtml(draftTags, true);
+    box.querySelectorAll('[data-rm-tag]').forEach(btn => {
+      btn.onclick = () => {
+        draftTags.splice(Number(btn.dataset.rmTag), 1);
+        renderDraftTags();
+      };
+    });
+  }
+
+  function addDraftTag(text, color) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const existIdx = draftTags.findIndex(t => t.text.toLowerCase() === clean.toLowerCase());
+    if (existIdx >= 0) draftTags[existIdx].color = color;
+    else draftTags.push({ text: clean, color });
+    renderDraftTags();
+  }
+
+  renderDraftTags();
+
+  $('colorPicker').querySelectorAll('[data-color]').forEach(dot => {
+    dot.onclick = () => {
+      selectedColor = dot.dataset.color;
+      $('colorPicker').querySelectorAll('[data-color]').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    };
+  });
+
+  $('addTagBtn').onclick = () => {
+    addDraftTag($('tagInput').value, selectedColor);
+    $('tagInput').value = '';
+    $('tagInput').focus();
+  };
+
+  $('tagInput').onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('addTagBtn').click();
+    }
+  };
+
+  $('modalRoot').querySelectorAll('[data-preset-text]').forEach(btn => {
+    btn.onclick = () => addDraftTag(btn.dataset.presetText, btn.dataset.presetColor);
+  });
 
   const close = () => { $('modalRoot').innerHTML = ''; };
   $('xm').onclick = close;
@@ -971,6 +1194,9 @@ function openModal(item = null, parentId = null) {
 
   $('mf').onsubmit = async e => {
     e.preventDefault();
+    const pendingTag = $('tagInput').value.trim();
+    if (pendingTag) addDraftTag(pendingTag, selectedColor);
+
     const f = new FormData(e.target);
     const email = String(f.get('email')).trim();
     const obj = {
@@ -983,6 +1209,7 @@ function openModal(item = null, parentId = null) {
       recovery: String(f.get('recovery')).trim(),
       phone: String(f.get('phone')).trim(),
       status: f.get('status'),
+      tags: draftTags,
       notes: String(f.get('notes')).trim()
     };
     if (isEdit) accounts = accounts.map(x => x.id === item.id ? obj : x);
@@ -991,9 +1218,10 @@ function openModal(item = null, parentId = null) {
     else expanded.add(obj.id);
     selectedId = obj.id;
     await saveLocal();
+    scheduleAutoPush();
     close();
     render();
-    toast('Đã lưu tài khoản vào bộ nhớ cục bộ.');
+    toast('Đã lưu và đang tự động đồng bộ.');
   };
 }
 
@@ -1006,6 +1234,8 @@ $('addSecondaryBtn').onclick = () => {
 };
 
 $('searchInput').oninput = renderList;
+$('tagFilter').onchange = renderList;
+
 document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !$('appView').classList.contains('hidden')) {
     e.preventDefault();
@@ -1045,10 +1275,11 @@ $('importFile').onchange = async e => {
     const parsed = JSON.parse(await file.text());
     accounts = await decryptVault(parsed.cipher, masterPass);
     await saveLocal();
+    scheduleAutoPush();
     accounts.filter(a => !a.parentId).forEach(a => expanded.add(a.id));
     selectedId = accounts[0]?.id || null;
     render();
-    toast('Đã nhập và giải mã bản sao lưu.');
+    toast('Đã nhập bản sao lưu và đang đồng bộ.');
   } catch (_) {
     toast('File không hợp lệ hoặc sai mật khẩu kho hiện tại.');
   }
